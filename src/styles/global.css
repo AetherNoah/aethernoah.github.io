@@ -61,3 +61,4 @@
 .cv-actions{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:28px;font-size:.88rem}.cv-actions a{border-bottom:1px solid var(--line);padding-bottom:3px}.cv-preview{display:block;width:100%;height:1000px;border:1px solid var(--line);background:var(--paper)}@media(max-width:700px){.cv-preview{display:none}.cv-actions{font-size:.94rem;gap:22px}.cv-document{min-height:180px}}
 
 .wordmark{display:inline-flex;align-items:center;column-gap:0}.wordmark img{width:32px;height:32px;margin-right:10px;object-fit:cover;border-radius:3px}
+.blog-index .note-row h2{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1.13}.blog-index .note-row p{max-width:60ch;line-height:1.6}.blog-index .empty-note p{line-height:1.8}

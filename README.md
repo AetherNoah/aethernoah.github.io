@@ -27,6 +27,7 @@ npm run dev
 - News: `src/content/recent/`
 - Photography and writing: `src/content/fragments/`
 - Notes: `src/content/notes/`
+- Blog posts: `src/content/blog/` — use Markdown or MDX with `title`, `description`, and `date`; optional `category` and `image`. The blog index is `/blog/`, with its own RSS feed at `/blog/rss.xml`.
 
 Entries with `draft: true` are excluded from the build. Example notes are explicitly marked with `sample: true`.
 
