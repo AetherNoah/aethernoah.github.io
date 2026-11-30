@@ -1,18 +1,18 @@
 ---
 title: Q-Former：让视觉特征学会“回答问题”
 description: 我用一张图梳理 BLIP-2 的两阶段训练，以及 32 个查询如何把图像编码器和语言模型接起来。
-date: 2026-11-30
+date: 2026-05-30
 category: 多模态学习
-image: /images/blog/blip2-overview.svg
+image: /images/blog/blip2-paper-figure1.png
 ---
 
 把一张图片交给大语言模型，中间那道坎是什么？图像编码器输出的是一长串视觉特征，语言模型接收的却是文本 token。BLIP-2 的回答很简洁：不用把两端都重新训练一遍，先训练一个小一些的接口，让它从视觉特征里挑出语言模型用得上的信息。
 
 这个接口就是 **Q-Former**，全名 Querying Transformer。可以把它想成一组会主动“提问”的查询：图像特征是可供查阅的资料，查询通过交叉注意力读取资料，最后形成一份紧凑的视觉摘要。
 
-![BLIP-2 两阶段预训练示意图：冻结的图像编码器与语言模型之间由 Q-Former 衔接](/images/blog/blip2-overview.svg)
+![BLIP-2 原论文图 1：Q-Former 衔接图像编码器和大型语言模型的两阶段预训练框架](/images/blog/blip2-paper-figure1.png)
 
-*图：BLIP-2 的两阶段训练。第一阶段让查询学会从图像中提取与语言有关的信息；第二阶段把查询表示投影到语言模型的输入空间。*
+*图 1：转载自 Li 等人发表于 ICML 2023 的 BLIP-2 论文 Figure 1，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用；图片裁切自论文首页以便单独展示，图本身未改绘。* [论文原文](https://proceedings.mlr.press/v202/li23q.html)。
 
 ## 先看整体：冻结两端，训练中间
 
@@ -49,6 +49,48 @@ Q-Former 以 BERT-base 初始化，交叉注意力层则随机初始化。论文
 ## 一个需要留意的实现细节
 
 把查询向量和图像 patch 拼在一起，再交给普通的 BERT 编码器，能做出一个形状相似的玩具例子，却不能准确复现 BLIP-2 的 Q-Former。真实结构包含专门的交叉注意力、查询与文本共享的自注意力层，以及针对 ITC、ITM、ITG 设置的不同注意力掩码。省略这些设计，会改变查询读取图像和文本的方式，也就改变了模型本身。
+
+## 用 Transformers 跑一次图像问答
+
+下面这段代码调用已经预训练好的 BLIP-2，对本地图片回答一个问题。它展示的是**模型推理**，不是从零搭建或训练 Q-Former；图片和文字会先由 `Blip2Processor` 转成模型输入，再交给 `generate` 生成答案。
+
+安装依赖：
+
+```bash
+pip install torch transformers pillow
+```
+
+```python
+from PIL import Image
+import torch
+from transformers import Blip2ForConditionalGeneration, Blip2Processor
+
+checkpoint = "Salesforce/blip2-opt-2.7b"
+device = "cuda" if torch.cuda.is_available() else "cpu"
+dtype = torch.float16 if device == "cuda" else torch.float32
+
+processor = Blip2Processor.from_pretrained(checkpoint)
+model = Blip2ForConditionalGeneration.from_pretrained(
+    checkpoint,
+    torch_dtype=dtype,
+).to(device).eval()
+
+image = Image.open("your-image.jpg").convert("RGB")
+prompt = "Question: What is happening in this picture? Answer:"
+inputs = processor(images=image, text=prompt, return_tensors="pt")
+inputs = {
+    key: value.to(device=device, dtype=dtype) if value.is_floating_point()
+    else value.to(device)
+    for key, value in inputs.items()
+}
+
+with torch.inference_mode():
+    output_ids = model.generate(**inputs, max_new_tokens=40)
+
+print(processor.batch_decode(output_ids, skip_special_tokens=True)[0].strip())
+```
+
+示例使用 OPT-2.7B 权重，首次运行会下载模型文件；显存不足时可改用 Transformers 文档介绍的 8-bit 加载方式。更多图像描述和视觉问答用法见 [Hugging Face BLIP-2 文档](https://huggingface.co/docs/transformers/model_doc/blip-2)。
 
 ## 记住这一点就够了
 
