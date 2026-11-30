@@ -46,51 +46,70 @@ Q-Former 以 BERT-base 初始化，交叉注意力层则随机初始化。论文
 
 所以，Q-Former 并没有绕开适配层：投影层仍然存在。它解决的是如何先把大量视觉特征筛成一组紧凑表示，再把这组表示接入冻结的语言模型。
 
-## 一个需要留意的实现细节
+## 从代码看查询怎样读取图像
 
-把查询向量和图像 patch 拼在一起，再交给普通的 BERT 编码器，能做出一个形状相似的玩具例子，却不能准确复现 BLIP-2 的 Q-Former。真实结构包含专门的交叉注意力、查询与文本共享的自注意力层，以及针对 ITC、ITM、ITG 设置的不同注意力掩码。省略这些设计，会改变查询读取图像和文本的方式，也就改变了模型本身。
-
-## 用 Transformers 跑一次图像问答
-
-下面这段代码调用已经预训练好的 BLIP-2，对本地图片回答一个问题。它展示的是**模型推理**，不是从零搭建或训练 Q-Former；图片和文字会先由 `Blip2Processor` 转成模型输入，再交给 `generate` 生成答案。
-
-安装依赖：
-
-```bash
-pip install torch transformers pillow
-```
+下面这个精简的 PyTorch 模块保留了结构示例的重点：**可学习的 query 作为 Query，图像编码器输出作为 Key 和 Value**。这样查询通过交叉注意力读取视觉特征，而不是把图像 patch 和 query 直接拼成一串 token。
 
 ```python
-from PIL import Image
 import torch
-from transformers import Blip2ForConditionalGeneration, Blip2Processor
+import torch.nn as nn
 
-checkpoint = "Salesforce/blip2-opt-2.7b"
-device = "cuda" if torch.cuda.is_available() else "cpu"
-dtype = torch.float16 if device == "cuda" else torch.float32
 
-processor = Blip2Processor.from_pretrained(checkpoint)
-model = Blip2ForConditionalGeneration.from_pretrained(
-    checkpoint,
-    torch_dtype=dtype,
-).to(device).eval()
+class QueryToImage(nn.Module):
+    """用一组可学习查询，从冻结图像编码器的特征中读取信息。"""
 
-image = Image.open("your-image.jpg").convert("RGB")
-prompt = "Question: What is happening in this picture? Answer:"
-inputs = processor(images=image, text=prompt, return_tensors="pt")
-inputs = {
-    key: value.to(device=device, dtype=dtype) if value.is_floating_point()
-    else value.to(device)
-    for key, value in inputs.items()
-}
+    def __init__(
+        self,
+        image_feature_dim=1024,
+        num_queries=32,
+        hidden_dim=768,
+        num_heads=8,
+    ):
+        super().__init__()
+        self.query_tokens = nn.Parameter(
+            torch.randn(1, num_queries, hidden_dim) * 0.02
+        )
+        self.cross_attention = nn.MultiheadAttention(
+            embed_dim=hidden_dim,
+            num_heads=num_heads,
+            kdim=image_feature_dim,
+            vdim=image_feature_dim,
+            batch_first=True,
+        )
+        self.norm1 = nn.LayerNorm(hidden_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(hidden_dim, 4 * hidden_dim),
+            nn.GELU(),
+            nn.Linear(4 * hidden_dim, hidden_dim),
+        )
+        self.norm2 = nn.LayerNorm(hidden_dim)
 
-with torch.inference_mode():
-    output_ids = model.generate(**inputs, max_new_tokens=40)
+    def forward(self, image_features):
+        # image_features: [batch, patches, 1024]
+        batch_size = image_features.shape[0]
+        queries = self.query_tokens.expand(batch_size, -1, -1)
 
-print(processor.batch_decode(output_ids, skip_special_tokens=True)[0].strip())
+        visual_context, _ = self.cross_attention(
+            query=queries,
+            key=image_features,
+            value=image_features,
+            need_weights=False,
+        )
+        queries = self.norm1(queries + visual_context)
+        queries = self.norm2(queries + self.ffn(queries))
+        return queries
+
+
+# 假设图像编码器输出 [batch, patches, 1024] 的特征
+image_features = torch.randn(2, 257, 1024)
+query_block = QueryToImage()
+query_outputs = query_block(image_features)
+print(query_outputs.shape)  # torch.Size([2, 32, 768])
 ```
 
-示例使用 OPT-2.7B 权重，首次运行会下载模型文件；显存不足时可改用 Transformers 文档介绍的 8-bit 加载方式。更多图像描述和视觉问答用法见 [Hugging Face BLIP-2 文档](https://huggingface.co/docs/transformers/model_doc/blip-2)。
+`query_tokens` 是会随训练更新的查询参数；交叉注意力让每个查询从所有图像 patch 中读取信息；输出的 `[batch, 32, 768]` 则是压缩后的查询表示。
+
+这段代码**只演示 Q-Former 的查询—图像交叉注意力核心，不是完整的 BLIP-2 实现**。论文中的 Q-Former 还包含与文本共享的自注意力层、交错插入的交叉注意力层、不同任务使用的注意力掩码，以及 BERT-base 初始化。它们共同构成前文介绍的 ITC、ITM 和 ITG 训练过程。完整模型可以直接使用 [Hugging Face Transformers 的 BLIP-2 实现](https://huggingface.co/docs/transformers/model_doc/blip-2)。
 
 ## 记住这一点就够了
 
