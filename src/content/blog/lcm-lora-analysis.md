@@ -1,5 +1,5 @@
 ---
-title: Efficient Diffusion（五）：LCM-LoRA 与通用少步生成
+title: LCM-LoRA：通用的少步生成
 description: 从 Latent Consistency Distillation 到加速向量与风格向量的线性组合，梳理 LCM-LoRA 为什么可以在不重新训练的情况下给定制化 Stable Diffusion 提速。
 date: 2026-06-04
 category: 高效扩散模型
