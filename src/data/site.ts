@@ -6,7 +6,7 @@ export const site = {
   github:'https://github.com/AetherNoah',
   scholar:'',
   cv:'/cv.pdf',
-  interests:['World Models','Generative Models','Multimodal Learning','Video Generation','Embodied Intelligence'],
+  interests:['Generative AI','Embodied AI','Post-training'],
   heroPhotograph:{
     image:'/images/haoran-polaroid.webp',
     alt:'钱皓冉手持相机与拍立得照片的生活留影',
