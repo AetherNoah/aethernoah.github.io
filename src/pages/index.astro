@@ -23,7 +23,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
 
   <!-- ═════════ HERO ═════════ -->
   <section class="cover" aria-labelledby="hero-name">
-    <p class="cover-kicker mono"><span>N° 01</span><span>a small house on the internet</span><span lang="zh-CN">武汉 · since 2026</span></p>
+    <p class="cover-kicker mono"><span>N° 01</span><span>a small house on the internet</span><span>Wuhan · since 2026</span></p>
 
     <h1 id="hero-name" class="cover-name">
       <span class="hn-first">Haoran</span>
@@ -40,12 +40,12 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
         <img src={site.heroPhotograph.image} alt={site.heroPhotograph.alt} width="1418" height="1280" fetchpriority="high"/>
         <span class="tape" aria-hidden="true"></span>
       </button>
-      <button class="print print-instax" type="button" data-zoom={site.instaxPhotograph.image} data-caption="拍立得里，还有一个我。" aria-label="Enlarge photo: Haoran holding an instant camera">
+      <button class="print print-instax" type="button" data-zoom={site.instaxPhotograph.image} data-caption="And another me, in the polaroid." aria-label="Enlarge photo: Haoran holding an instant camera">
         <img src={site.instaxPhotograph.image} alt={site.instaxPhotograph.alt} width="1200" height="899"/>
       </button>
-      <p class="hand note note-lens" lang="zh-CN">镜片里，<br/>还有一片湖 <a href="#fragment-02" lang="en">→ 02</a></p>
+      <p class="hand note note-lens">there’s another lake<br/>in these lenses <a href="#fragment-02">→ 02</a></p>
       <svg class="scribble arrow-lens" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 6 C60 4 34 14 18 42"/><path d="M10 30 L18 44 L31 36"/></svg>
-      <p class="hand note note-instax" lang="zh-CN">拍立得里，还有一个我</p>
+      <p class="hand note note-instax">and another me, in the polaroid</p>
       <svg class="scribble arrow-instax" viewBox="0 0 70 50" aria-hidden="true"><path d="M4 44 C20 40 44 30 60 8"/><path d="M48 10 L61 6 L62 20"/></svg>
     </div>
 
@@ -60,12 +60,12 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
       </ul>
     </div>
 
-    <p class="cover-motto" lang="zh-CN"><span>把此刻，</span><span>留给以后。</span></p>
+    <p class="cover-motto"><span>keep this moment,</span><span>for later.</span></p>
   </section>
 
   <!-- ═════════ LATELY ═════════ -->
   <section class="lately" aria-labelledby="lately-title" data-reveal>
-    <h2 id="lately-title" class="lately-title"><span lang="zh-CN">最近</span><span class="mono">Lately</span></h2>
+    <h2 id="lately-title" class="lately-title"><span class="lately-word">Lately</span><span class="mono">recent notes</span></h2>
     <svg class="lately-thread" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 C120 8 210 56 330 30 S560 6 680 32 S880 54 1000 22"/></svg>
     <ol class="lately-list">
       {recent.map((item,i)=>{const {icon,text}=splitEmoji(item.data.title);return <li style={`--i:${i}`}>
@@ -74,7 +74,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
         <h3>{text}</h3>
         <p>{item.data.description}</p>
       </li>})}
-      <li class="lt-next" aria-hidden="true"><span class="hand" lang="zh-CN">下一站？</span></li>
+      <li class="lt-next" aria-hidden="true"><span class="hand">what’s next?</span></li>
     </ol>
   </section>
 
@@ -91,7 +91,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
     <header class="sec-head">
       <span class="sec-num" aria-hidden="true">01</span>
       <h2 id="research-title">Research</h2>
-      <p class="sec-zh" lang="zh-CN">在做的事</p>
+      <p class="sec-zh">what I’m working on</p>
     </header>
 
     {publications.map(entry=>{const p=entry.data;const t=splitTitle(p.title);return <article class="paper" data-reveal>
@@ -116,10 +116,10 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
     </article>})}
 
     <div class="places" id="experience" aria-labelledby="places-title">
-      <h3 id="places-title" class="places-title"><span class="mono">Where I’ve been</span><span lang="zh-CN" class="hand">坐标</span></h3>
+      <h3 id="places-title" class="places-title"><span class="mono">Where I’ve been</span><span class="hand">coordinates</span></h3>
       {experience.map(e=>{const city=e.data.location.split(',')[0].trim();const pl=site.places[city];return <article class="place" data-reveal>
         {e.data.logo&&<img class="place-logo" src={e.data.logo} alt={e.data.organization+' emblem'} width="72" height="72" loading="lazy"/>}
-        <p class="place-city" aria-hidden="true">{city}{pl&&<span lang="zh-CN">{pl.zh}</span>}</p>
+        <p class="place-city" aria-hidden="true">{city}</p>
         <div class="place-body">
           <h4>{e.data.organization}</h4>
           <p class="place-role">{e.data.role}{e.data.type!==e.data.role&&<span> · {e.data.type}</span>}</p>
@@ -127,7 +127,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
         </div>
         <p class="place-meta mono"><time>{e.data.startDate}</time>{pl&&<span>{pl.coord}</span>}</p>
         {city==='Wuhan'&&fragments[0]&&<a class="place-peek" href="#fragment-01" aria-label="See fragment 01, a window in Wuhan">
-          <img src={fragments[0].data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand" lang="zh-CN">窗外的武汉 → 01</span>
+          <img src={fragments[0].data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand">a window in Wuhan → 01</span>
         </a>}
       </article>})}
     </div>
@@ -139,7 +139,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
       <header class="sec-head">
         <span class="sec-num" aria-hidden="true">02</span>
         <h2 id="projects-title">Projects</h2>
-        <p class="sec-zh" lang="zh-CN">亲手做的东西</p>
+        <p class="sec-zh">made by hand</p>
       </header>
       {projects.map(item=>{const d=item.data;const toc=contents(item.body);const repo=d.links[0];return <article class="exhibit" data-reveal>
         {d.image&&<figure class="exhibit-figure">
@@ -148,10 +148,10 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
             <span class="pin" aria-hidden="true"></span>
           </button>
           {d.imageCaption&&<figcaption class="mono">{d.imageCaption}{d.imageSource&&<> · <a href={d.imageSource}>Source ↗</a></>}</figcaption>}
-          <p class="hand exhibit-note" lang="zh-CN">一边读，一边把它们连起来</p>
+          <p class="hand exhibit-note">read, and link them together</p>
         </figure>}
         <div class="exhibit-text">
-          <p class="exhibit-tag mono"><span>{d.category}</span><span>{d.year}</span><span lang="zh-CN">中文笔记</span></p>
+          <p class="exhibit-tag mono"><span>{d.category}</span><span>{d.year}</span><span>notes in Chinese</span></p>
           <h3><a href={repo?.url??'/projects/'}>{d.title}</a></h3>
           <p class="exhibit-desc">{d.description}</p>
           {repo&&<div class="tree mono" aria-label="Repository map">
@@ -170,7 +170,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
     <header class="sec-head">
       <span class="sec-num" aria-hidden="true">03</span>
       <h2 id="notebook-title">Notebook</h2>
-      <p class="sec-zh" lang="zh-CN">读论文，写下来</p>
+      <p class="sec-zh">reading, and writing it down</p>
     </header>
     <p class="notebook-intro">Paper walkthroughs, code reading, and ideas I’m working through — mostly in Chinese.</p>
     <ol class="nb-list" data-reveal>
@@ -185,7 +185,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
         </a>
       </li>)}
     </ol>
-    <p class="notebook-more"><a href="/blog/" class="mono">All writing →</a><span class="hand" lang="zh-CN">页码是假装的 :)</span></p>
+    <p class="notebook-more"><a href="/blog/" class="mono">All writing →</a><span class="hand">the page numbers are made up :)</span></p>
     <figure class="cover-float" aria-hidden="true"><img alt=""/></figure>
   </section>
 
@@ -194,9 +194,9 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
     <div class="bleed-inner">
       <header class="frag-head">
         <p class="mono">04 — Beyond research</p>
-        <h2 id="fragments-title" lang="zh-CN">浮光</h2>
-        <p class="frag-sub" lang="zh-CN">把走过的风景，折成日子里的一页。</p>
-        <p class="hand frag-credit" lang="zh-CN">都是我拍的 📷</p>
+        <h2 id="fragments-title">Fragments</h2>
+        <p class="frag-sub">scenery folded into a page of ordinary days.</p>
+        <p class="hand frag-credit">all shot by me 📷</p>
       </header>
       <div class="contact-sheet">
         {fragments.map((f,i)=><figure class={`frag frag-${i+1}`} id={'fragment-'+fragmentNo(i)} data-reveal>
@@ -216,7 +216,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
 
   <!-- ═════════ LETTER ═════════ -->
   <section class="letter" aria-labelledby="letter-title" data-reveal>
-    <p class="letter-zh" lang="zh-CN">写信给我</p>
+    <p class="letter-zh">write to me</p>
     <h2 id="letter-title">Let’s stay<br/>in touch.</h2>
     <p class="letter-text">A paper, a question, or a shared idea — my inbox is open.</p>
     <a class="letter-mail" href={'mailto:'+site.email}>{site.email}<span aria-hidden="true">↗</span></a>
@@ -224,10 +224,10 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
   </section>
 
   <nav class="index-rail" aria-label="Sections on this page">
-    <a href="#research" data-for="research"><span class="mono">01</span><span lang="zh-CN">研究</span></a>
-    <a href="#projects" data-for="projects"><span class="mono">02</span><span lang="zh-CN">作品</span></a>
-    <a href="#notebook" data-for="notebook"><span class="mono">03</span><span lang="zh-CN">笔记</span></a>
-    <a href="#fragments" data-for="fragments"><span class="mono">04</span><span lang="zh-CN">浮光</span></a>
+    <a href="#research" data-for="research" title="Research"><span class="mono">01</span></a>
+    <a href="#projects" data-for="projects" title="Projects"><span class="mono">02</span></a>
+    <a href="#notebook" data-for="notebook" title="Notebook"><span class="mono">03</span></a>
+    <a href="#fragments" data-for="fragments" title="Fragments"><span class="mono">04</span></a>
   </nav>
 </Layout>
 

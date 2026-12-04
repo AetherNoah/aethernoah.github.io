@@ -10,7 +10,7 @@ export const site = {
   heroPhotograph:{
     image:'/images/haoran-portrait.jpg',
     alt:'钱皓冉乘船时的生活留影',
-    caption:'把此刻，留给以后。',
+    caption:'Keep this moment, for later.',
   },
   instaxPhotograph:{
     image:'/images/haoran-polaroid.webp',
