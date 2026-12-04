@@ -1,7 +1,7 @@
 ---
 title: 后训练的艺术：OPD 家族全谱系图鉴
 description: 从 MiniLLM、GKD、DistiLLM 到 MOPD、OPSD，梳理 On-Policy Distillation 如何把大模型后训练从稀疏奖励推进到逐 Token 的密集监督。
-date: 2026-12-04
+date: 2026-06-10
 category: 大模型后训练
 image: /images/blog/opd-family/06_opd_taxonomy.jpg
 ---
