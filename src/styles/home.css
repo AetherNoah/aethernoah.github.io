@@ -347,7 +347,7 @@ body.home{font-size:16px;line-height:1.65}
   .note{font-size:1.2rem}
   .note-lens{top:-46px;left:auto;right:58px;color:var(--cobalt);transform:rotate(-4deg)}
   .cover-photos{margin-top:92px;padding-bottom:104px}
-  .note-instax{bottom:8px;font-size:1.25rem}
+  .note-instax{bottom:-26px;right:6px;font-size:1.2rem}
   .cover-zh-name{font-size:1.45rem}
   .seal{width:48px;height:48px;font-size:1rem}
   .cover-copy{margin-top:64px}
