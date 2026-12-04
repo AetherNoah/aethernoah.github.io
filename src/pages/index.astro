@@ -13,14 +13,19 @@ const fragments=(await getCollection('fragments',({data})=>!data.draft)).sort((a
 const month=new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'});
 ---
 <Layout>
-  <section class="home-hero">
+  <section class="home-hero" id="about" aria-label="About Haoran Qian">
     <div class="hero-identity">
       <p class="hero-kicker">COMPUTER SCIENCE · HUST</p>
       <h1>Haoran Qian <span lang="zh-CN">钱皓冉</span></h1>
-      <p class="hero-line">Learning to model the world,<br/>one question at a time.</p>
-      <p class="hero-fields">World Models · Generative Models · Video Generation<br/>Multimodal Learning · Embodied Intelligence</p>
+      <div class="hero-bio">
+        <p>I’m a Computer Science undergraduate at Huazhong University of Science and Technology.</p>
+        <p>My interests are broad by design: world models, generative models, video generation, multimodal learning, and embodied intelligence. I am drawn to problems that connect representation, generation, and an understanding of how worlds change.</p>
+        <p>Outside research, I enjoy writing, photography, wandering around unfamiliar cities, and occasionally turning memories into stories.</p>
+        <p>This website keeps both kinds of attention in one place: things I am trying to understand, and things I do not want to forget.</p>
+      </div>
       <div class="hero-links"><a href={`mailto:${site.email}`}>Email ↗</a><a href={site.github}>GitHub ↗</a>{site.scholar&&<a href={site.scholar}>Google Scholar ↗</a>}<a href={site.cv||'/cv/'}>CV ↗</a></div>
     </div>
+    <div class="hero-personal">
     <figure class="hero-polaroid-wrap">
       <span class="polaroid-tape" aria-hidden="true"></span>
       <div class="polaroid-shell">
@@ -35,7 +40,15 @@ const month=new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:
       </div>
       <p class="polaroid-note" lang="zh-CN"><span aria-hidden="true">↳</span> 日子很慢，快门很轻。</p>
     </figure>
-    <aside class="hero-marginalia" aria-label="Current status"><span class="margin-rule"></span><p>Wuhan, China<br/>Computer Science undergraduate<br/><time datetime="2026-09">Autumn 2026</time></p></aside>
+    <aside class="hero-currently" aria-labelledby="currently-title">
+      <h2 id="currently-title">Currently</h2>
+      <dl>
+        <div><dt>Reading</dt><dd>Papers on world models and video generation.</dd></div>
+        <div><dt>Thinking</dt><dd>How models represent change over time.</dd></div>
+        <div><dt>Learning</dt><dd>Generative video and multimodal systems.</dd></div>
+      </dl>
+    </aside>
+    </div>
   </section>
 
   <section class="recently" aria-labelledby="recently-title">
