@@ -18,4 +18,4 @@ image: /images/dreamtamer-teaser.png
 links: []
 ---
 
-Publication details and original teaser from [Zepeng Lin’s homepage](https://oplisty.github.io/). Currently submitted to CVPR 2027 (In Submission).
+Currently submitted to CVPR 2027 (In Submission).
