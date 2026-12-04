@@ -1,109 +1,260 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PublicationRow from '../components/PublicationRow.astro';
-import ProfileIcon from '../components/ProfileIcon.astro';
 import {site} from '../data/site';
-import {experienceGroups} from '../data/experience';
 import {getCollection} from 'astro:content';
-import '../styles/homepage.css';
+import '../styles/home.css';
 
-const recent=(await getCollection('recent',({data})=>!data.draft)).sort((a,b)=>(b.data.date?.valueOf()??0)-(a.data.date?.valueOf()??0)||a.data.order-b.data.order);
+const recent=(await getCollection('recent',({data})=>!data.draft)).sort((a,b)=>(a.data.date?.valueOf()??0)-(b.data.date?.valueOf()??0));
 const publications=(await getCollection('research',({data})=>!data.draft&&data.kind==='Publications')).sort((a,b)=>b.data.year-a.data.year);
 const projects=(await getCollection('projects',({data})=>!data.draft)).sort((a,b)=>b.data.year-a.data.year);
 const experience=(await getCollection('experience',({data})=>!data.draft&&data.featured)).sort((a,b)=>b.data.startDate.localeCompare(a.data.startDate));
-const posts=(await getCollection('blog',({data})=>!data.draft)).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()).slice(0,3);
+const posts=(await getCollection('blog',({data})=>!data.draft)).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()).slice(0,4);
 const fragments=(await getCollection('fragments',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order).slice(0,3);
-const month=new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'});
+
+const month=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
+const iso=(d:Date)=>d.toISOString().slice(0,10);
+const splitEmoji=(s:string)=>{const m=s.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);return m?{icon:m[1],text:m[2]}:{icon:'✦',text:s}};
+const splitTitle=(s:string)=>{const i=s.indexOf(':');return i<0?{name:s,sub:''}:{name:s.slice(0,i),sub:s.slice(i+1).trim()}};
+/** "- **Topic:** details." bullets from a project body become its table of contents. */
+const contents=(body='')=>[...body.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(m=>({k:m[1],v:m[2].replace(/\.$/,'')}));
+const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
 ---
-<Layout pageClass="academic-home" image={site.heroPhotograph.image} description="Haoran Qian / 钱皓冉. Computer Science at HUST. Research interests: generative AI, embodied AI, and post-training.">
-  <div class="academic-layout">
-    <aside class="profile-sidebar" aria-label="Personal profile">
-      <a class="profile-portrait" href="#about" aria-label="About Haoran Qian">
-        <img src={site.heroPhotograph.image} alt={site.heroPhotograph.alt} width="180" height="180" fetchpriority="high"/>
-      </a>
-      <div class="profile-identity">
-        <h2>{site.name}</h2>
-        <p class="profile-chinese" lang="zh-CN">{site.chineseName}</p>
-        <p class="profile-role">Computer Science Undergraduate</p>
-        <p class="profile-summary">Interested in generative AI, embodied AI, and post-training.</p>
-      </div>
-      <ul class="profile-details">
-        <li><ProfileIcon name="location"/><span>Wuhan, China</span></li>
-        <li><ProfileIcon name="university"/><span>Huazhong University of<br/>Science and Technology</span></li>
-      </ul>
-      <div class="profile-socials">
-        <a href={'mailto:'+site.email}><ProfileIcon name="email"/>Email<span aria-hidden="true">↗</span></a>
-        <a href={site.github}><ProfileIcon name="github"/>GitHub<span aria-hidden="true">↗</span></a>
-        {site.scholar&&<a href={site.scholar}><ProfileIcon name="university"/>Google Scholar<span aria-hidden="true">↗</span></a>}
-        <a href={site.cv}><ProfileIcon name="document"/>Curriculum Vitae<span aria-hidden="true">↗</span></a>
-      </div>
-      <p class="profile-note"><span aria-hidden="true">📷</span> Research, writing, and little things along the way.<a href="#fragments">A few moments from life →</a></p>
-    </aside>
+<Layout pageClass="home" image={site.heroPhotograph.image} description="Haoran Qian / 钱皓冉 — Computer Science at HUST, working on generative AI, embodied AI and post-training. Papers, notes, projects and photographs.">
 
-    <div class="academic-content">
-      <section class="academic-intro" id="about" aria-labelledby="intro-title">
-        <p class="intro-label">RESEARCH & EVERYDAY CURIOSITY</p>
-        <h1 id="intro-title">Hi, I’m Haoran <span class="hello-wave" aria-label="hello">👋</span></h1>
-        <p>I’m a Computer Science undergraduate at <strong>Huazhong University of Science and Technology</strong>. My research interests include <strong class="research-emphasis">generative AI</strong>, <strong class="research-emphasis">embodied AI</strong>, and <strong class="research-emphasis">post-training</strong>.</p>
-        <p>Outside research, I enjoy writing, photography, and wandering around unfamiliar cities. You’ll find my research, <a href="#blog">reading notes</a>, and <a href="#fragments">a few slices of life</a> here.</p>
-        <div class="interest-tags" aria-label="Research interests">{site.interests.map(interest=><span>{interest}</span>)}</div>
-      </section>
+  <!-- ═════════ HERO ═════════ -->
+  <section class="cover" aria-labelledby="hero-name">
+    <p class="cover-kicker mono"><span>N° 01</span><span>a small house on the internet</span><span lang="zh-CN">武汉 · since 2026</span></p>
 
-      <section class="academic-section news-section" id="news" aria-labelledby="news-title">
-        <header class="academic-section-heading"><h2 id="news-title">News</h2><span class="section-note">Recent milestones</span></header>
-        <ul class="news-feed">
-          {recent.map(item=><li>{item.data.date?<time datetime={item.data.date.toISOString().slice(0,10)}>{item.data.label??month.format(item.data.date)}</time>:<span class="news-time">{item.data.label??'—'}</span>}<div><p>{item.data.title}</p></div></li>)}
-        </ul>
-      </section>
+    <h1 id="hero-name" class="cover-name">
+      <span class="hn-first">Haoran</span>
+      <span class="hn-last">Qian<i aria-hidden="true">.</i></span>
+    </h1>
 
-      <div id="experience" class="experience-sections">
-        {experienceGroups.map(group=>{const items=experience.filter(item=>item.data.type===group.type);return items.length>0&&<section class="academic-section" aria-label={group.title}>
-          <header class="academic-section-heading"><h2>{group.title}</h2><a href="/experience/">Full record ↗</a></header>
-          <div class="academic-experiences">{items.map(item=><article class="academic-experience">
-            <div class="academic-emblem">{item.data.logo&&<img src={item.data.logo} alt={item.data.organization+' emblem'} width="60" height="60" loading="lazy"/>}</div>
-            <div class="academic-experience-copy">
-              <div class="experience-title-row"><h3>{item.data.organization}</h3><span>{item.data.type}</span></div>
-              <div class="experience-meta"><p>{item.data.role}</p><p>{item.data.startDate}</p></div>
-              <p class="academic-experience-description">{item.data.description}</p>
-            </div>
-          </article>)}</div>
-        </section>})}
-      </div>
-
-      <section class="academic-section" id="publications" aria-labelledby="publications-title">
-        <header class="academic-section-heading"><h2 id="publications-title">Publications</h2><a href="/publications/">All publications ↗</a></header>
-        <div class="academic-publications">{publications.map(entry=><PublicationRow entry={entry}/>)}</div>
-      </section>
-
-      <section class="academic-section" id="blog" aria-labelledby="blog-title">
-        <header class="academic-section-heading"><h2 id="blog-title">From the notebook</h2><a href="/blog/">All writing ↗</a></header>
-        <p class="section-introduction">Paper walkthroughs, code reading, and ideas I’m working through.</p>
-        <div class="academic-blog-grid">{posts.map(post=><a class="academic-blog-card" href={'/blog/'+post.id+'/'} lang="zh-CN">
-          {post.data.image&&<div class="blog-card-image"><img src={post.data.image} alt={post.data.title+' cover'} loading="lazy"/></div>}
-          <div class="blog-card-copy">
-            <p class="blog-card-meta"><span>{post.data.category}</span><time datetime={post.data.date.toISOString().slice(0,10)}>{month.format(post.data.date)}</time></p>
-            <h3>{post.data.title}</h3><p class="blog-card-description">{post.data.description}</p>
-            <span class="blog-read">Read article <span aria-hidden="true">↗</span></span>
-          </div>
-        </a>)}</div>
-      </section>
-
-      <section class="academic-section" id="projects" aria-labelledby="projects-title">
-        <header class="academic-section-heading"><h2 id="projects-title">Projects</h2><a href="/projects/">Project index ↗</a></header>
-        <div class="academic-projects">{projects.map(item=><article class="academic-project">
-          {item.data.image&&<figure class="academic-project-figure"><a href={item.data.links[0]?.url??'/projects/'}><img src={item.data.image} alt={item.data.imageAlt??item.data.title+' preview'} loading="lazy"/></a>{item.data.imageCaption&&<figcaption>{item.data.imageCaption}{item.data.imageSource&&<> · <a href={item.data.imageSource}>Source ↗</a></>}</figcaption>}</figure>}
-          <div class="academic-project-copy"><p class="project-category">{item.data.category} · {item.data.year}</p><h3><a href={item.data.links[0]?.url??'/projects/'}>{item.data.title}</a></h3><p>{item.data.description}</p><div class="academic-project-links">{item.data.links.slice(0,2).map(link=><a href={link.url}>{link.label} ↗</a>)}</div></div>
-        </article>)}</div>
-      </section>
-
-      <section class="academic-section" id="fragments" aria-labelledby="fragments-title">
-        <header class="academic-section-heading"><h2 id="fragments-title">Beyond research <span lang="zh-CN">/ 浮光</span></h2><a href="/fragments/">Photo journal ↗</a></header>
-        <p class="section-introduction" lang="zh-CN">把走过的风景，折成日子里的一页。</p>
-        <div class="academic-photo-grid" lang="zh-CN">{fragments.map(item=><a class="academic-photo" href={'/fragments/'+item.id+'/'}>
-          <figure><img src={item.data.image} alt={item.data.alt} width={item.data.width} height={item.data.height} loading="lazy"/><figcaption><span lang="en">{item.data.place}</span><h3>{item.data.title}</h3><p>{item.data.verse}</p></figcaption></figure>
-        </a>)}</div>
-      </section>
-      <div class="home-contact"><div><h2>Let’s stay in touch.</h2><p>A paper, a question, or a shared idea—my inbox is open.</p></div><a href={'mailto:'+site.email}>{site.email} <span aria-hidden="true">↗</span></a></div>
+    <div class="cover-zh" lang="zh-CN">
+      <span class="cover-zh-name">{site.chineseName}</span>
+      <span class="seal" aria-hidden="true">钱皓冉印</span>
     </div>
-  </div>
+
+    <div class="cover-photos">
+      <button class="print print-portrait" type="button" data-zoom={site.heroPhotograph.image} data-caption={site.heroPhotograph.caption} aria-label="Enlarge photo: Haoran on a boat">
+        <img src={site.heroPhotograph.image} alt={site.heroPhotograph.alt} width="1418" height="1280" fetchpriority="high"/>
+        <span class="tape" aria-hidden="true"></span>
+      </button>
+      <button class="print print-instax" type="button" data-zoom={site.instaxPhotograph.image} data-caption="拍立得里，还有一个我。" aria-label="Enlarge photo: Haoran holding an instant camera">
+        <img src={site.instaxPhotograph.image} alt={site.instaxPhotograph.alt} width="1200" height="899"/>
+      </button>
+      <p class="hand note note-lens" lang="zh-CN">镜片里，<br/>还有一片湖 <a href="#fragment-02" lang="en">→ 02</a></p>
+      <svg class="scribble arrow-lens" viewBox="0 0 90 60" aria-hidden="true"><path d="M86 6 C60 4 34 14 18 42"/><path d="M10 30 L18 44 L31 36"/></svg>
+      <p class="hand note note-instax" lang="zh-CN">拍立得里，还有一个我</p>
+      <svg class="scribble arrow-instax" viewBox="0 0 70 50" aria-hidden="true"><path d="M4 44 C20 40 44 30 60 8"/><path d="M48 10 L61 6 L62 20"/></svg>
+    </div>
+
+    <div class="cover-copy">
+      <p class="lede">I’m a Computer Science undergraduate at <abbr title="Huazhong University of Science and Technology">HUST</abbr>, working on <mark class="m-red">generative AI</mark>, <mark class="m-blue">embodied AI</mark> and <mark class="m-sun">post-training</mark> — lately, world models that respond to actions.</p>
+      <p class="aside">Outside research I write, take photographs, and wander around unfamiliar cities. Papers, notebooks and the occasional sunset all live in this one house.</p>
+      <ul class="cover-links">
+        <li><a href={'mailto:'+site.email}><span aria-hidden="true">✉</span> Email</a></li>
+        <li><a href={site.github}><span aria-hidden="true">⌥</span> GitHub</a></li>
+        {site.scholar&&<li><a href={site.scholar}><span aria-hidden="true">✎</span> Scholar</a></li>}
+        <li><a href={site.cv} class="cv-link"><span aria-hidden="true">❡</span> CV <small class="mono">PDF</small></a></li>
+      </ul>
+    </div>
+
+    <p class="cover-motto" lang="zh-CN"><span>把此刻，</span><span>留给以后。</span></p>
+  </section>
+
+  <!-- ═════════ LATELY ═════════ -->
+  <section class="lately" aria-labelledby="lately-title" data-reveal>
+    <h2 id="lately-title" class="lately-title"><span lang="zh-CN">最近</span><span class="mono">Lately</span></h2>
+    <svg class="lately-thread" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 C120 8 210 56 330 30 S560 6 680 32 S880 54 1000 22"/></svg>
+    <ol class="lately-list">
+      {recent.map((item,i)=>{const {icon,text}=splitEmoji(item.data.title);return <li style={`--i:${i}`}>
+        {item.data.date&&<time datetime={iso(item.data.date)}><span class="lt-month">{month.format(item.data.date)}</span><span class="lt-year">{item.data.date.getUTCFullYear()}</span></time>}
+        <span class="lt-icon" aria-hidden="true">{icon}</span>
+        <h3>{text}</h3>
+        <p>{item.data.description}</p>
+      </li>})}
+      <li class="lt-next" aria-hidden="true"><span class="hand" lang="zh-CN">下一站？</span></li>
+    </ol>
+  </section>
+
+  <!-- ═════════ CREDO ═════════ -->
+  <section class="credo" aria-label="Research interests" data-reveal>
+    <p class="credo-kicker hand">what keeps me up at night —</p>
+    <p class="credo-line c1">Models that <em>imagine</em>,<span class="mono">Generative AI</span></p>
+    <p class="credo-line c2">models that <em>act</em>,<span class="mono">Embodied AI</span></p>
+    <p class="credo-line c3">and models that keep <em>getting better</em><span class="mono">Post-training</span></p>
+  </section>
+
+  <!-- ═════════ RESEARCH ═════════ -->
+  <section class="research" id="research" aria-labelledby="research-title">
+    <header class="sec-head">
+      <span class="sec-num" aria-hidden="true">01</span>
+      <h2 id="research-title">Research</h2>
+      <p class="sec-zh" lang="zh-CN">在做的事</p>
+    </header>
+
+    {publications.map(entry=>{const p=entry.data;const t=splitTitle(p.title);return <article class="paper" data-reveal>
+      <div class="paper-text">
+        <p class="stamp"><span class="stamp-venue">{p.venue}</span><span class="stamp-status">{p.status}</span></p>
+        <h3 class="paper-title"><span class="paper-name">{t.name}</span>{t.sub&&<span class="paper-sub">{t.sub}</span>}</h3>
+        <p class="paper-authors">{p.authors.map((a,i)=><>{a===site.name?<strong class="me">{a}</strong>:<span>{a}</span>}{i<p.authors.length-1?', ':''}</>)}</p>
+        <p class="paper-desc">{p.description}</p>
+        <p class="paper-links mono">
+          {p.links.map(l=><a href={l.url}>{l.label} ↗</a>)}
+          <a href="/publications/">All publications →</a>
+          <a href="https://oplisty.github.io/">Figure via Zepeng Lin’s page ↗</a>
+        </p>
+      </div>
+      {p.image&&<figure class="paper-figure">
+        <button type="button" class="figure-plate" data-zoom={p.image} data-kind="figure" data-caption={`${t.name} — method overview`} aria-label={`Enlarge the ${t.name} method figure`}>
+          <img src={p.image} alt={`${t.name} method overview: (a) action-conditioned rollout, (b) learning signal`} width="954" height="358" loading="lazy"/>
+        </button>
+        <figcaption class="mono"><span>Fig. — method overview</span><span>(a) rollout · (b) learning signal</span><span class="zoom-hint">tap to enlarge ⤢</span></figcaption>
+        <p class="hand paper-note">lucky sample ≠ reliable future</p>
+      </figure>}
+    </article>})}
+
+    <div class="places" id="experience" aria-labelledby="places-title">
+      <h3 id="places-title" class="places-title"><span class="mono">Where I’ve been</span><span lang="zh-CN" class="hand">坐标</span></h3>
+      {experience.map(e=>{const city=e.data.location.split(',')[0].trim();const pl=site.places[city];return <article class="place" data-reveal>
+        {e.data.logo&&<img class="place-logo" src={e.data.logo} alt={e.data.organization+' emblem'} width="72" height="72" loading="lazy"/>}
+        <p class="place-city" aria-hidden="true">{city}{pl&&<span lang="zh-CN">{pl.zh}</span>}</p>
+        <div class="place-body">
+          <h4>{e.data.organization}</h4>
+          <p class="place-role">{e.data.role}{e.data.type!==e.data.role&&<span> · {e.data.type}</span>}</p>
+          <p class="place-desc">{e.data.description}</p>
+        </div>
+        <p class="place-meta mono"><time>{e.data.startDate}</time>{pl&&<span>{pl.coord}</span>}</p>
+        {city==='Wuhan'&&fragments[0]&&<a class="place-peek" href="#fragment-01" aria-label="See fragment 01, a window in Wuhan">
+          <img src={fragments[0].data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand" lang="zh-CN">窗外的武汉 → 01</span>
+        </a>}
+      </article>})}
+    </div>
+  </section>
+
+  <!-- ═════════ PROJECTS ═════════ -->
+  <section class="projects bleed" id="projects" aria-labelledby="projects-title">
+    <div class="bleed-inner">
+      <header class="sec-head">
+        <span class="sec-num" aria-hidden="true">02</span>
+        <h2 id="projects-title">Projects</h2>
+        <p class="sec-zh" lang="zh-CN">亲手做的东西</p>
+      </header>
+      {projects.map(item=>{const d=item.data;const toc=contents(item.body);const repo=d.links[0];return <article class="exhibit" data-reveal>
+        {d.image&&<figure class="exhibit-figure">
+          <button type="button" class="pinned" data-zoom={d.image} data-kind="figure" data-caption={d.imageCaption} aria-label={'Enlarge figure: '+(d.imageAlt??d.title)}>
+            <img src={d.image} alt={d.imageAlt??d.title} width="1600" height="622" loading="lazy"/>
+            <span class="pin" aria-hidden="true"></span>
+          </button>
+          {d.imageCaption&&<figcaption class="mono">{d.imageCaption}{d.imageSource&&<> · <a href={d.imageSource}>Source ↗</a></>}</figcaption>}
+          <p class="hand exhibit-note" lang="zh-CN">一边读，一边把它们连起来</p>
+        </figure>}
+        <div class="exhibit-text">
+          <p class="exhibit-tag mono"><span>{d.category}</span><span>{d.year}</span><span lang="zh-CN">中文笔记</span></p>
+          <h3><a href={repo?.url??'/projects/'}>{d.title}</a></h3>
+          <p class="exhibit-desc">{d.description}</p>
+          {repo&&<div class="tree mono" aria-label="Repository map">
+            <p class="tree-root"><a href={repo.url}>{repo.url.split('/').pop()}/</a></p>
+            <ul>{d.links.slice(1).map((l,i)=><li><span aria-hidden="true">{i===d.links.length-2?'└─':'├─'}</span> <a href={l.url}>{l.url.split('/main/').pop()}</a><em>{l.label}</em></li>)}</ul>
+          </div>}
+        </div>
+        {toc.length>0&&<ol class="exhibit-toc">{toc.map((c,i)=><li><span class="toc-n mono">{String(i+1).padStart(2,'0')}</span><strong>{c.k}</strong><span>{c.v}</span></li>)}</ol>}
+      </article>})}
+      <p class="projects-more"><a href="/projects/" class="mono">Project index →</a></p>
+    </div>
+  </section>
+
+  <!-- ═════════ NOTEBOOK ═════════ -->
+  <section class="notebook" id="notebook" aria-labelledby="notebook-title">
+    <header class="sec-head">
+      <span class="sec-num" aria-hidden="true">03</span>
+      <h2 id="notebook-title">Notebook</h2>
+      <p class="sec-zh" lang="zh-CN">读论文，写下来</p>
+    </header>
+    <p class="notebook-intro">Paper walkthroughs, code reading, and ideas I’m working through — mostly in Chinese.</p>
+    <ol class="nb-list" data-reveal>
+      {posts.map((post,i)=><li>
+        <a class="toc-row" href={'/blog/'+post.id+'/'} data-cover={post.data.image}>
+          <span class="toc-page mono">p.{String(i*12+7).padStart(2,'0')}</span>
+          <span class="toc-cat" lang="zh-CN">{post.data.category}</span>
+          <span class="toc-title" lang="zh-CN">{post.data.title}</span>
+          <span class="toc-desc" lang="zh-CN">{post.data.description}</span>
+          <time class="toc-date mono" datetime={iso(post.data.date)}>{month.format(post.data.date)} {post.data.date.getUTCFullYear()}</time>
+          {post.data.image&&<img class="toc-thumb" src={post.data.image} alt="" loading="lazy"/>}
+        </a>
+      </li>)}
+    </ol>
+    <p class="notebook-more"><a href="/blog/" class="mono">All writing →</a><span class="hand" lang="zh-CN">页码是假装的 :)</span></p>
+    <figure class="cover-float" aria-hidden="true"><img alt=""/></figure>
+  </section>
+
+  <!-- ═════════ FRAGMENTS ═════════ -->
+  <section class="fragments bleed" id="fragments" aria-labelledby="fragments-title">
+    <div class="bleed-inner">
+      <header class="frag-head">
+        <p class="mono">04 — Beyond research</p>
+        <h2 id="fragments-title" lang="zh-CN">浮光</h2>
+        <p class="frag-sub" lang="zh-CN">把走过的风景，折成日子里的一页。</p>
+        <p class="hand frag-credit" lang="zh-CN">都是我拍的 📷</p>
+      </header>
+      <div class="contact-sheet">
+        {fragments.map((f,i)=><figure class={`frag frag-${i+1}`} id={'fragment-'+fragmentNo(i)} data-reveal>
+          <button type="button" class="frag-print" data-zoom={f.data.image} data-caption={f.data.title+'\n'+f.data.verse} data-href={'/fragments/'+f.id+'/'} data-href-label="Read this fragment →" aria-label={'Enlarge photo: '+f.data.title}>
+            <img src={f.data.image} alt={f.data.alt} width={f.data.width} height={f.data.height} loading="lazy"/>
+          </button>
+          <figcaption lang="zh-CN">
+            <span class="frag-no mono" lang="en">{fragmentNo(i)} · {f.data.place}</span>
+            <a class="frag-title" href={'/fragments/'+f.id+'/'}>{f.data.title}</a>
+            <span class="frag-verse">{f.data.verse}</span>
+          </figcaption>
+        </figure>)}
+      </div>
+      <p class="frag-more"><a href="/fragments/" class="mono">The photo journal →</a></p>
+    </div>
+  </section>
+
+  <!-- ═════════ LETTER ═════════ -->
+  <section class="letter" aria-labelledby="letter-title" data-reveal>
+    <p class="letter-zh" lang="zh-CN">写信给我</p>
+    <h2 id="letter-title">Let’s stay<br/>in touch.</h2>
+    <p class="letter-text">A paper, a question, or a shared idea — my inbox is open.</p>
+    <a class="letter-mail" href={'mailto:'+site.email}>{site.email}<span aria-hidden="true">↗</span></a>
+    <span class="letter-stamp" aria-hidden="true"><img src="/images/personal-avatar.webp" alt="" width="96" height="96"/><span class="mono">Wuhan · 2026</span></span>
+  </section>
+
+  <nav class="index-rail" aria-label="Sections on this page">
+    <a href="#research" data-for="research"><span class="mono">01</span><span lang="zh-CN">研究</span></a>
+    <a href="#projects" data-for="projects"><span class="mono">02</span><span lang="zh-CN">作品</span></a>
+    <a href="#notebook" data-for="notebook"><span class="mono">03</span><span lang="zh-CN">笔记</span></a>
+    <a href="#fragments" data-for="fragments"><span class="mono">04</span><span lang="zh-CN">浮光</span></a>
+  </nav>
 </Layout>
+
+<script>
+// Notebook: a cover image drifts beside the cursor while reading the table of contents.
+const float=document.querySelector<HTMLElement>('.cover-float');
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+if(float&&fine){
+  const img=float.querySelector('img')!;
+  let x=0,y=0,tx=0,ty=0,raf=0;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loop=()=>{x+=(tx-x)*(still?1:.16);y+=(ty-y)*(still?1:.16);float.style.transform=`translate(${x}px,${y}px)`;raf=requestAnimationFrame(loop)};
+  document.querySelectorAll<HTMLAnchorElement>('.toc-row[data-cover]').forEach(row=>{
+    row.addEventListener('pointerenter',e=>{img.src=row.dataset.cover!;const r=row.getBoundingClientRect();tx=x=Math.min(e.clientX+44,r.right-250);ty=y=Math.max(e.clientY-150,60);float.classList.add('on');cancelAnimationFrame(raf);loop()});
+    row.addEventListener('pointermove',e=>{const r=row.getBoundingClientRect();tx=Math.min(e.clientX+44,r.right-250);ty=Math.max(e.clientY-150,60)});
+    row.addEventListener('pointerleave',()=>{float.classList.remove('on');cancelAnimationFrame(raf)});
+  });
+}
+
+// Section rail: mark the chapter currently in view.
+const rail=document.querySelectorAll<HTMLAnchorElement>('.index-rail a');
+if(rail.length&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(en=>{
+    if(en.isIntersecting)rail.forEach(a=>a.toggleAttribute('data-active',a.dataset.for===en.target.id));
+  }),{rootMargin:'-45% 0px -50% 0px'});
+  ['research','projects','notebook','fragments'].forEach(id=>{const s=document.getElementById(id);if(s)io.observe(s)});
+  const hero=document.querySelector(".cover");
+  if(hero)new IntersectionObserver(([en])=>document.body.classList.toggle('past-hero',!en.isIntersecting)).observe(hero);
+}
+</script>

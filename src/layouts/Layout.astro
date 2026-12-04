@@ -1,26 +1,81 @@
 ---
-import '../styles/global.css';
-import {site} from '../data/site';
-import '@fontsource/eb-garamond/latin-400.css';
-import '@fontsource/eb-garamond/latin-400-italic.css';
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/caveat/latin-500.css';
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/600.css';
+import '@fontsource/long-cang/400.css';
 import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import '../styles/shell.css';
+import {site} from '../data/site';
 interface Props {title?:string; description?:string; image?:string; pageClass?:string}
-const {title,description='Haoran Qian / 钱皓冉. Computer Science at HUST. Research on world models, generative models, and multimodal learning. Notes and fragments of everyday life.',image,pageClass}=Astro.props;
+const {title,description='Haoran Qian / 钱皓冉. Computer Science at HUST. Research on generative AI, embodied AI, and post-training. Notes, photographs and fragments of everyday life.',image,pageClass}=Astro.props;
 const path=Astro.url.pathname;
-const isHome=pageClass==='academic-home';
-const nav=isHome?[['News','#news'],['Experience','#experience'],['Publications','#publications'],['Blog','#blog'],['Projects','#projects'],['Fragments','#fragments'],['CV',site.cv||'/cv/']]:[['Publications','/publications/'],['Projects','/projects/'],['Experience','/experience/'],['Blog','/blog/'],['Fragments','/fragments/'],['CV',site.cv||'/cv/']];
-const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian — Research & fragments';
+const isHome=pageClass==='home';
+const nav:[string,string,string][]=isHome
+  ?[['Research','#research','研究'],['Projects','#projects','作品'],['Notebook','#notebook','笔记'],['Fragments','#fragments','浮光'],['CV',site.cv,'简历']]
+  :[['Publications','/publications/','论文'],['Projects','/projects/','作品'],['Experience','/experience/','经历'],['Blog','/blog/','笔记'],['Fragments','/fragments/','浮光'],['CV',site.cv,'简历']];
+const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — research & fragments';
 ---
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#F5F2EA"/><title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={new URL(path,Astro.site)}/><meta property="og:type" content="website"/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={new URL(path,Astro.site)}/>{image&&<meta property="og:image" content={new URL(image,Astro.site)}/>}<meta name="twitter:card" content={image?'summary_large_image':'summary'}/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-custom.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-custom.png"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Notes" href="/rss.xml"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Blog" href="/blog/rss.xml"/></head><body class={pageClass}>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#FBF5EC"/><title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={new URL(path,Astro.site)}/><meta property="og:type" content="website"/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={new URL(path,Astro.site)}/>{image&&<meta property="og:image" content={new URL(image,Astro.site)}/>}<meta name="twitter:card" content={image?'summary_large_image':'summary'}/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-custom.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-custom.png"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Notes" href="/rss.xml"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Blog" href="/blog/rss.xml"/>
+<script is:inline>document.documentElement.classList.add('js')</script>
+</head><body class={pageClass}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="header wrap"><a class="wordmark" href="/" aria-label="Haoran Qian home"><img src="/images/personal-avatar.webp" alt="" width="32" height="32"/>{isHome?<>Haoran Qian<span>.</span></>:<>haoran<span>.</span></>}</a><nav class="desktop-nav" aria-label="Main navigation">{nav.map(([label,href])=><a href={href} aria-current={path===href?'page':undefined}>{label}</a>)}</nav><details class="mobile-menu"><summary>Menu <span>+</span></summary><nav aria-label="Mobile navigation">{nav.map(([label,href])=><a href={href} aria-current={path===href?'page':undefined}>{label}</a>)}</nav></details></header>
+<header class="site-header wrap">
+  <a class="brand" href="/" aria-label="Haoran Qian, home"><img src="/images/personal-avatar.webp" alt="" width="36" height="36"/><span class="brand-name">haoran<i>.</i></span></a>
+  <nav class="site-nav" aria-label="Main navigation">{nav.map(([label,href,zh])=><a href={href} aria-current={path===href?'page':undefined}><span class="nav-en">{label}</span><span class="nav-zh" lang="zh-CN" aria-hidden="true">{zh}</span></a>)}</nav>
+  <p class="clock mono" aria-label="Local time in Wuhan"><span class="clock-dot" aria-hidden="true"></span>Wuhan <time data-clock>UTC+8</time></p>
+  <details class="menu"><summary>Menu<span aria-hidden="true"></span></summary><nav aria-label="Mobile navigation">{nav.map(([label,href,zh])=><a href={href} aria-current={path===href?'page':undefined}>{label}<span lang="zh-CN">{zh}</span></a>)}</nav></details>
+</header>
 <main id="main" class="wrap"><slot/></main>
-<footer class="footer wrap"><span>© 2026 Haoran Qian</span><p>Some things are worth publishing.<br/>Some are simply worth remembering.</p><a href={`mailto:${'hrqian06@gmail.com'}`}>Email ↗</a></footer>
+<footer class="site-footer wrap">
+  <p class="foot-lines" lang="en">Some things are worth publishing.<br/>Some are simply worth remembering.</p>
+  <p class="hand foot-ps" lang="zh-CN">谢谢你读到这里 <a href="#main" aria-label="Back to top">↑</a></p>
+  <p class="foot-meta mono"><span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand in Wuhan · built with Astro</span><a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a></p>
+</footer>
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
+  <figure><img alt=""/><figcaption></figcaption></figure>
+</dialog>
 <script>
-document.querySelectorAll<HTMLAnchorElement>('.mobile-menu a').forEach(link=>{
-  link.addEventListener('click',()=>link.closest('details')?.removeAttribute('open'));
-});
+// Local time in Wuhan — a small sign that someone lives here.
+const clock=document.querySelector<HTMLElement>('[data-clock]');
+if(clock){
+  const fmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Shanghai'});
+  const tick=()=>{clock.textContent=fmt.format(new Date())};
+  tick();setInterval(tick,20000);
+}
+document.querySelectorAll<HTMLAnchorElement>('.menu a').forEach(link=>link.addEventListener('click',()=>link.closest('details')?.removeAttribute('open')));
+
+// Lightbox: any [data-zoom] element opens its image larger.
+const box=document.getElementById('lightbox') as HTMLDialogElement|null;
+if(box){
+  const img=box.querySelector('img')!,cap=box.querySelector('figcaption')!;
+  document.querySelectorAll<HTMLElement>('[data-zoom]').forEach(el=>{
+    el.addEventListener('click',e=>{
+      e.preventDefault();
+      const src=el.querySelector('img');
+      img.src=el.dataset.zoom!;img.alt=src?.alt??'';
+      cap.innerHTML='';
+      const t=el.dataset.caption;if(t){const p=document.createElement('span');p.textContent=t;cap.append(p);}
+      const href=el.dataset.href;if(href){const a=document.createElement('a');a.href=href;a.textContent=el.dataset.hrefLabel??'Open ↗';cap.append(a);}
+      box.dataset.kind=el.dataset.kind??'photo';
+      box.showModal();
+    });
+  });
+  box.addEventListener('click',e=>{if(e.target===box)box.close()});
+}
+
+// Gentle reveal on scroll (skipped when the reader prefers less motion).
+const reveal=document.querySelectorAll<HTMLElement>('[data-reveal]');
+if(reveal.length&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const io=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('is-in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  reveal.forEach(el=>io.observe(el));
+}else reveal.forEach(el=>el.classList.add('is-in'));
 </script>
 </body></html>

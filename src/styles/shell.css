@@ -1,0 +1,122 @@
+/* ───────────────────────────────────────────────────────────
+   Shell — tokens, header, footer, lightbox.
+   Loaded after global.css so subpages inherit the new voice.
+   ─────────────────────────────────────────────────────────── */
+:root{
+  --paper:#FBF5EC;          /* warm writing paper */
+  --paper-deep:#F3E9D9;
+  --ink:#1E1915;
+  --muted:#6C6258;
+  --line:#E4D8C6;
+  --vermilion:#DD4A2A;      /* 朱砂 · the seal */
+  --vermilion-ink:#B93A1F;  /* accessible text version */
+  --cobalt:#2547C4;         /* 蓝印花布 · the boat cushion */
+  --sun:#F6C744;            /* the West Lake lens */
+  --sun-soft:#FBE3A0;
+  --night:#0F1830;          /* Nanjing after dark */
+  --leaf:#55752F;
+  --green:var(--vermilion-ink); /* legacy accent used by subpages */
+  --red:var(--vermilion-ink);
+  --display:'Fraunces Variable','Noto Serif SC','Songti SC',Georgia,serif;
+  --serif:'Fraunces Variable','Noto Serif SC','Songti SC',Georgia,serif;
+  --zh:'Noto Serif SC','Songti SC','STSong',serif;
+  --sans:Inter,'PingFang SC','Noto Sans SC','Microsoft YaHei',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --hand:Caveat,'Long Cang',cursive;
+  --gutter:clamp(20px,5vw,72px);
+  --width:1240px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html{scroll-padding-top:24px}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);text-rendering:optimizeLegibility}
+::selection{background:var(--sun);color:var(--ink)}
+.wrap{width:min(var(--width),calc(100% - 2 * var(--gutter)));margin-inline:auto}
+h1,h2,h3,h4{font-family:var(--serif);font-optical-sizing:auto}
+a:hover{color:var(--vermilion-ink)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px;border-radius:2px}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+.hand{font-family:var(--hand);font-weight:500;line-height:1.05}
+[lang=zh-CN]{font-feature-settings:normal}
+.skip{background:var(--sun);color:var(--ink);border-radius:0 0 6px 0}
+
+/* Natural page transitions between pages (progressive enhancement). */
+@view-transition{navigation:auto}
+.brand{view-transition-name:brand}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
+
+/* ── header ── */
+.site-header{display:flex;align-items:center;gap:28px;padding:22px 0 18px;position:relative;z-index:20}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink)}
+.brand img{width:36px;height:36px;border-radius:50%;background:var(--sun-soft);transition:transform .5s var(--ease)}
+.brand:hover img{transform:rotate(-14deg) scale(1.06)}
+.brand-name{font-family:var(--display);font-style:italic;font-size:1.6rem;letter-spacing:-.02em;font-variation-settings:'SOFT' 100,'WONK' 1}
+.brand-name i{color:var(--vermilion);font-style:normal}
+.site-nav{display:flex;gap:4px}
+.site-nav a{position:relative;display:grid;place-items:center;padding:6px 12px;font-size:.86rem;border-radius:999px;overflow:hidden;transition:background .25s}
+.site-nav a>span{grid-area:1/1;transition:transform .35s var(--ease),opacity .25s}
+.nav-zh{font-family:var(--zh);transform:translateY(110%);opacity:0}
+.site-nav a:hover{color:var(--ink);background:var(--sun-soft)}
+.site-nav a:hover .nav-en{transform:translateY(-110%);opacity:0}
+.site-nav a:hover .nav-zh{transform:none;opacity:1}
+.site-nav a[aria-current=page]{background:var(--ink);color:var(--paper)}
+.clock{display:flex;align-items:center;gap:7px;color:var(--muted);white-space:nowrap;margin-left:6px}
+.clock time{color:var(--ink)}
+.clock-dot{width:7px;height:7px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 0 #55752f66;animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 5px #55752f00}}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer;font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ink);border-radius:999px}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary span{width:8px;height:8px;border-radius:50%;background:var(--vermilion);transition:transform .3s}
+.menu[open] summary span{transform:scale(1.5)}
+.menu nav{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;background:var(--paper);border:1px solid var(--ink);border-radius:14px;padding:8px;box-shadow:6px 6px 0 var(--sun)}
+.menu nav a{display:flex;justify-content:space-between;padding:10px 12px;border-radius:8px;font-size:.95rem}
+.menu nav a span{font-family:var(--zh);color:var(--muted);font-size:.85rem}
+.menu nav a:hover,.menu nav a[aria-current=page]{background:var(--sun-soft);color:var(--ink)}
+
+/* ── footer ── */
+.site-footer{border-top:1px solid var(--line);margin-top:0;padding:34px 0 40px;display:flex;justify-content:space-between;align-items:end;gap:24px 40px;flex-wrap:wrap}
+.foot-lines{font-family:var(--display);font-style:italic;font-size:1.15rem;line-height:1.35;color:var(--ink)}
+.foot-ps{font-size:1.5rem;color:var(--vermilion-ink);transform:rotate(-2deg);align-self:end;margin-left:auto;margin-right:24px}
+.foot-ps a{text-decoration:none;padding-left:4px}
+.foot-meta{display:flex;gap:10px 22px;flex-wrap:wrap;color:var(--muted);flex-basis:100%}
+.foot-meta a{color:var(--ink)}
+.foot-meta a:hover{color:var(--vermilion-ink)}
+
+/* ── lightbox ── */
+.lightbox{border:0;padding:0;background:transparent;max-width:min(1200px,94vw);max-height:92vh;overflow:visible;color:var(--paper)}
+.lightbox::backdrop{background:rgba(15,24,48,.86)}
+.lightbox[open]{animation:lb-in .38s var(--ease)}
+.lightbox[open]::backdrop{animation:fade .38s ease}
+@keyframes lb-in{from{opacity:0;transform:scale(.96) rotate(-1deg)}}
+@keyframes fade{from{opacity:0}}
+.lightbox figure{margin:0}
+.lightbox img{max-height:80vh;width:auto;max-width:100%;margin:auto;background:#fff;padding:10px;box-shadow:0 30px 80px #0007}
+.lightbox[data-kind=figure] img{padding:18px}
+.lightbox figcaption{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:14px;font-family:var(--zh);font-size:.95rem;line-height:1.7;color:#F4ECDF}
+.lightbox figcaption span{white-space:pre-line}
+.lightbox figcaption a{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--sun);white-space:nowrap;align-self:end}
+.lightbox-close{position:absolute;top:-14px;right:-14px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:var(--sun);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px #0004}
+
+/* ── reveal ── */
+@media (prefers-reduced-motion:no-preference){
+  .js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .js [data-reveal].is-in{opacity:1;transform:none}
+}
+
+/* ── subpages: keep the older layouts, but speak in the new voice ── */
+body:not(.home) .page-head h1{font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.03em}
+body:not(.home) .eyebrow{font-family:var(--mono);color:var(--vermilion-ink)}
+body:not(.home) .page-head h1::after{content:'.';color:var(--vermilion)}
+
+@media (max-width:1080px){.clock{display:none}}
+@media (max-width:860px){
+  .site-nav{display:none}
+  .menu{display:block}
+  .clock{display:flex}
+}
+@media (max-width:480px){.clock{display:none}.brand-name{font-size:1.4rem}}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .clock-dot{animation:none}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
