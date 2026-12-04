@@ -24,7 +24,7 @@ body.academic-home {
 .academic-home .academic-layout {display:grid;grid-template-columns:230px minmax(0,1fr);gap:65px;padding:42px 0 70px;align-items:start}
 .academic-home .profile-sidebar {position:sticky;top:32px;min-width:0;padding-right:10px}
 .academic-home .profile-portrait {display:block;width:172px;height:172px;border-radius:50%;padding:5px;border:1px solid #ded8ca;background:#faf8f2;box-shadow:0 5px 22px #4640300a;margin-bottom:20px}
-.academic-home .profile-portrait img {width:100%;height:100%;object-fit:cover;object-position:64% 30%;border-radius:50%}
+.academic-home .profile-portrait img {width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .academic-home .profile-identity h2 {font-size:23px;letter-spacing:-.5px}
 .academic-home .profile-chinese {font-size:16px;color:#7d7b71;letter-spacing:.15em;margin-top:3px}
 .academic-home .profile-role {font-size:12px;color:var(--ink);font-weight:500;margin-top:13px;line-height:1.6}
