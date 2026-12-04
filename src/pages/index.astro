@@ -4,7 +4,8 @@ import {site} from '../data/site';
 import {getCollection} from 'astro:content';
 import '../styles/home.css';
 
-const recent=(await getCollection('recent',({data})=>!data.draft)).sort((a,b)=>(a.data.date?.valueOf()??0)-(b.data.date?.valueOf()??0));
+// Only the newest three, oldest → newest, so the row always reads as three steps and a "what's next?".
+const recent=(await getCollection('recent',({data})=>!data.draft)).sort((a,b)=>(a.data.date?.valueOf()??0)-(b.data.date?.valueOf()??0)).slice(-3);
 const publications=(await getCollection('research',({data})=>!data.draft&&data.kind==='Publications')).sort((a,b)=>b.data.year-a.data.year);
 const projects=(await getCollection('projects',({data})=>!data.draft)).sort((a,b)=>b.data.year-a.data.year);
 const experience=(await getCollection('experience',({data})=>!data.draft&&data.featured)).sort((a,b)=>b.data.startDate.localeCompare(a.data.startDate));
