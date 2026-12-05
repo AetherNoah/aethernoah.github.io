@@ -24,7 +24,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
 
   <!-- ═════════ HERO ═════════ -->
   <section class="cover" aria-labelledby="hero-name">
-    <p class="cover-kicker mono"><span>N° 01</span><span>a small house on the internet</span><span>Wuhan · since 2026</span></p>
+    <p class="cover-kicker mono"><span>N° 01</span><span>a small house on the internet</span><span>since 2026</span></p>
 
     <h1 id="hero-name" class="cover-name">
       <span class="hn-first">Haoran</span>
@@ -120,7 +120,10 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
 
     <div class="places" id="experience" aria-labelledby="places-title">
       <h3 id="places-title" class="places-title"><span class="mono">Where I’ve been</span><span class="hand">coordinates</span></h3>
-      {experience.map(e=>{const city=e.data.location.split(',')[0].trim();const pl=site.places[city];return <article class="place" data-reveal>
+      {experience.map(e=>{const city=e.data.location.split(',')[0].trim();const pl=site.places[city];
+        // If a photo on the homepage was taken in this city, pin it beside the entry.
+        const peek=fragments.findIndex(f=>f.data.place===city);
+        return <article class="place" data-reveal>
         {e.data.logo&&<img class="place-logo" src={e.data.logo} alt={e.data.organization+' emblem'} width="72" height="72" loading="lazy"/>}
         <p class="place-city" aria-hidden="true">{city}</p>
         <div class="place-body">
@@ -129,8 +132,8 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
           <p class="place-desc">{e.data.description}</p>
         </div>
         <p class="place-meta mono"><time>{e.data.startDate}</time>{pl&&<span>{pl.coord}</span>}</p>
-        {city==='Wuhan'&&fragments[0]&&<a class="place-peek" href="#fragment-01" aria-label="See fragment 01, a window in Wuhan">
-          <img src={fragments[0].data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand">a window in Wuhan → 01</span>
+        {peek>=0&&<a class="place-peek" href={'#fragment-'+fragmentNo(peek)} aria-label={`See fragment ${fragmentNo(peek)}, a window in ${city}`}>
+          <img src={fragments[peek].data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand">a window in {city} → {fragmentNo(peek)}</span>
         </a>}
       </article>})}
     </div>
@@ -223,7 +226,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
     <h2 id="letter-title">Let’s stay<br/>in touch.</h2>
     <p class="letter-text">A paper, a question, or a shared idea — my inbox is open.</p>
     <a class="letter-mail" href={'mailto:'+site.email}>{site.email}<span aria-hidden="true">↗</span></a>
-    <span class="letter-stamp" aria-hidden="true"><img src="/images/personal-avatar.webp" alt="" width="96" height="96"/><span class="mono">Wuhan · 2026</span></span>
+    <span class="letter-stamp" aria-hidden="true"><img src="/images/personal-avatar.webp" alt="" width="96" height="96"/><span class="mono">Air mail · 2026</span></span>
   </section>
 
   <nav class="index-rail" aria-label="Sections on this page">

@@ -6,6 +6,8 @@ export const site = {
   github:'https://github.com/AetherNoah',
   scholar:'',
   cv:'/cv.pdf',
+  /** The header clock shows the time here. Change it if you move; nothing else names a city. */
+  timeZone:'Asia/Shanghai',
   interests:['Generative AI','Embodied AI','Post-training'],
   heroPhotograph:{
     image:'/images/haoran-portrait.jpg',

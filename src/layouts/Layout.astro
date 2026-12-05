@@ -20,6 +20,7 @@ const isHome=pageClass==='home';
 const nav:[string,string,string][]=isHome
   ?[['Research','#research','01'],['Projects','#projects','02'],['Notebook','#notebook','03'],['Fragments','#fragments','04'],['CV',site.cv,'PDF']]
   :[['Publications','/publications/','01'],['Projects','/projects/','02'],['Experience','/experience/','03'],['Blog','/blog/','04'],['Fragments','/fragments/','05'],['News','/news/','06'],['CV',site.cv,'PDF']];
+const zoneLabel=new Intl.DateTimeFormat('en',{timeZone:site.timeZone,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value??'';
 const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — research & fragments';
 ---
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#FBF5EC"/><title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={new URL(path,Astro.site)}/><meta property="og:type" content="website"/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={new URL(path,Astro.site)}/>{image&&<meta property="og:image" content={new URL(image,Astro.site)}/>}<meta name="twitter:card" content={image?'summary_large_image':'summary'}/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-custom.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-custom.png"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Notes" href="/rss.xml"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Blog" href="/blog/rss.xml"/>
@@ -29,24 +30,24 @@ const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — rese
 <header class="site-header wrap">
   <a class="brand" href="/" aria-label="Haoran Qian, home"><img src="/images/personal-avatar.webp" alt="" width="36" height="36"/><span class="brand-name">haoran<i>.</i></span></a>
   <nav class="site-nav" aria-label="Main navigation">{nav.map(([label,href,num])=><a href={href} aria-current={path===href?'page':undefined}><span class="nav-en">{label}</span><span class="nav-num mono" aria-hidden="true">{num}</span></a>)}</nav>
-  <p class="clock mono" aria-label="Local time in Wuhan"><span class="clock-dot" aria-hidden="true"></span>Wuhan <time data-clock>UTC+8</time></p>
+  <p class="clock mono" aria-label={`My local time, ${zoneLabel}`}><span class="clock-dot" aria-hidden="true"></span><time data-clock data-tz={site.timeZone}>--:--</time> {zoneLabel}</p>
   <details class="menu"><summary>Menu<span aria-hidden="true"></span></summary><nav aria-label="Mobile navigation">{nav.map(([label,href,num])=><a href={href} aria-current={path===href?'page':undefined}>{label}<span class="mono">{num}</span></a>)}</nav></details>
 </header>
 <main id="main" class="wrap"><slot/></main>
 <footer class="site-footer wrap">
   <p class="foot-lines" lang="en">Some things are worth publishing.<br/>Some are simply worth remembering.</p>
   <p class="hand foot-ps" lang="zh-CN">谢谢你读到这里 <a href="#main" aria-label="Back to top">↑</a></p>
-  <p class="foot-meta mono"><span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand in Wuhan · built with Astro</span><a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a></p>
+  <p class="foot-meta mono"><span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand · built with Astro</span><a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a></p>
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
   <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
   <figure><img alt=""/><figcaption></figcaption></figure>
 </dialog>
 <script>
-// Local time in Wuhan — a small sign that someone lives here.
+// My local time — a small sign that someone lives here.
 const clock=document.querySelector<HTMLElement>('[data-clock]');
 if(clock){
-  const fmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Shanghai'});
+  const fmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:clock.dataset.tz});
   const tick=()=>{clock.textContent=fmt.format(new Date())};
   tick();setInterval(tick,20000);
 }
