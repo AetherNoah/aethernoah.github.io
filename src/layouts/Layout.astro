@@ -19,7 +19,7 @@ const path=Astro.url.pathname;
 const isHome=pageClass==='home';
 const nav:[string,string,string][]=isHome
   ?[['Research','#research','01'],['Projects','#projects','02'],['Notebook','#notebook','03'],['Fragments','#fragments','04'],['CV',site.cv,'PDF']]
-  :[['Publications','/publications/','01'],['Projects','/projects/','02'],['Experience','/experience/','03'],['Blog','/blog/','04'],['Fragments','/fragments/','05'],['CV',site.cv,'PDF']];
+  :[['Publications','/publications/','01'],['Projects','/projects/','02'],['Experience','/experience/','03'],['Blog','/blog/','04'],['Fragments','/fragments/','05'],['News','/news/','06'],['CV',site.cv,'PDF']];
 const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — research & fragments';
 ---
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#FBF5EC"/><title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={new URL(path,Astro.site)}/><meta property="og:type" content="website"/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={new URL(path,Astro.site)}/>{image&&<meta property="og:image" content={new URL(image,Astro.site)}/>}<meta name="twitter:card" content={image?'summary_large_image':'summary'}/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-custom.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-custom.png"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Notes" href="/rss.xml"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Blog" href="/blog/rss.xml"/>

@@ -90,6 +90,9 @@ body.home{font-size:16px;line-height:1.65}
 .lately-title{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-weight:400}
 .lately-word{font-family:var(--display);font-style:italic;font-weight:300;font-size:2.05rem;letter-spacing:-.02em;line-height:1;font-variation-settings:'SOFT' 100,'WONK' 1}
 .lately-title .mono{color:var(--muted)}
+.lately-head{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.lately-all{color:var(--vermilion-ink);border-bottom:1px solid currentColor;padding-bottom:2px;white-space:nowrap}
+.lately-all:hover{color:var(--ink)}
 .lately-thread{position:absolute;left:128px;right:0;top:58px;height:60px;width:calc(100% - 128px);fill:none;stroke:var(--vermilion);stroke-width:1.6;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .lately-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 168px;gap:28px;position:relative}
 .lately-list li{position:relative;padding-top:4px}
@@ -316,6 +319,7 @@ body.home{font-size:16px;line-height:1.65}
   .cover-motto{order:5;align-self:flex-end;margin-top:40px}
   .lately{grid-template-columns:1fr;gap:20px}
   .lately-title{flex-direction:row;align-items:baseline}
+  .lately-head{flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .lately-thread{display:none}
   .lately-list{grid-template-columns:1fr;gap:30px;padding-left:26px;border-left:1.5px dashed var(--vermilion)}
   .lately-list li:nth-child(n){margin-top:0}
