@@ -28,8 +28,6 @@ image: /images/blog/opd-family/06_opd_taxonomy.jpg
   $$\nabla_\theta J(\theta) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)} \left[ \sum_{t=1}^{T} \nabla_\theta \log \pi_\theta(y_t \mid x, y_{<t}) \cdot \hat{A}(x, y) \right]$$
   痛点全在这个 $\hat{A}(x, y)$ 上：因为只有最终结果的二元奖励 $R(x, y) \in \{0, 1\}$（比如 GRPO 里按组归一化 $\hat{A}_i = \frac{R_i - \text{mean}(R)}{\text{std}(R)}$），整条序列的 **4000 个 Token 被迫共享同一个标量 $\hat{A}(x, y)$**。只要最后一步把 $3 \times 7$ 算成 $24$，Verifier 照样给 `Reward = 0`，前面 3998 个写得无比正确的推理 Token 全跟着一起挨罚（梯度方差爆炸）。整条轨迹只换来 **1 bit** 的监督信息，模型根本不知道自己错在哪一行，全靠暴力采样猜盲盒。
 
-![RLVR 稀疏奖励现场](/images/blog/opd-family/01_rlvr_sparse_reward_meme.jpg)
-*▲ 配图：RLVR 稀疏奖励现场——写了四千字思维链，最后只换来一个大红叉（致敬《武林外传》风格原创梗图）*
 
 因此，RLVR 离不开 **Verifier**。这就引出了圈内那句经久不衰的暴论——**“多模态是区（bushi）”**。纯文本数学和代码组天天拿着现成的编译器和答案匹配器高喊 RLVR Scaling Law，看隔壁多模态组就像看下水道：*“你们多模态连个像样的通用 Verifier 都写不出来，天天在那边数生成图里有几根手指、给猫狗画框，发篇 SOTA 还得祈祷审稿人千万别把图放大看。”*
 
@@ -50,8 +48,6 @@ OPD 的思路简单到让人怀疑：
 ![SFT vs RLVR vs OPD 架构对比](/images/blog/opd-family/03_sft_rlvr_opd_comparison.jpg)
 *▲ 图源：SFT、RLVR 与 OPD 三种后训练范式对比示意图*
 
-![OPD 逐字批改手把手教学](/images/blog/opd-family/04_opd_handholding_meme.jpg)
-*▲ 配图：OPD 的核心直觉——把期末打红叉升级成每写一个字就手把手纠偏（致敬《武林外传》风格原创梗图）*
 
 ![Forward KL vs Reverse KL 分布对比](/images/blog/opd-family/05_forward_vs_reverse_kl.jpg)
 *▲ 图源：Forward KL (Mode-Covering) 与 Reverse KL (Mode-Seeking) 概率分布对比*
@@ -64,7 +60,7 @@ $$A_t = \log p_{\text{teacher}}(y_t \mid x, y_{<t}) - \log p_{\text{student}}(y_
 
 ---
 
-## 三、 OPD 家族全景图鉴：从初代先驱到 MOPD、OPSD
+## 三、 OPD 家族：从初代先驱到 MOPD、OPSD
 
 真正让OPD火起来的，是后续学术界和工业界卷出来的各种变体，这直接把 OPD 扩建成了一整套后训练流水线（“老师我会成为斗圣的”）。先上一张完整的家族演化树：
 
@@ -73,7 +69,7 @@ $$A_t = \log p_{\text{teacher}}(y_t \mid x, y_{<t}) - \log p_{\text{student}}(y_
 
 下面把家族里最重要的几个挨个拉出来盘一遍：
 
-### 1. 初代双雄：MiniLLM 与 GKD（理论奠基期）
+### 1. 初代：MiniLLM 与 GKD（理论奠基期）
 
 * **MiniLLM**（Gu et al., ICLR 2024）：最早把 Reverse KL 和策略梯度（Policy Gradient）系统性地引入大语言模型蒸馏的工作之一，正面硬刚了传统 Forward KL 导致小模型“胡言乱语”的痛点。其核心目标函数是直接最小化**逆向 KL 散度**：
   $$\mathcal{L}_{\text{MiniLLM}}(\theta) = D_{\text{KL}}(\pi_\theta \parallel p_T) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)} \left[ \sum_{t=1}^{T} \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{p_T(y_t \mid x, y_{<t})} \right]$$
@@ -83,7 +79,7 @@ $$A_t = \log p_{\text{teacher}}(y_t \mid x, y_{<t}) - \log p_{\text{student}}(y_
   $$D_{\text{JSD}}^{(\beta)}(p_T \parallel \pi_\theta) = \beta \, D_{\text{KL}}(p_T \parallel m_\beta) + (1 - \beta) \, D_{\text{KL}}(\pi_\theta \parallel m_\beta), \quad m_\beta = \beta p_T + (1-\beta)\pi_\theta$$
   通过调节超参数 $\beta \in (0,1)$，可以在 Forward KL（$\beta \to 1$）和 Reverse KL（$\beta \to 0$）之间丝滑插值，并且支持把 **On-Policy 采样** 和 **Off-Policy 数据** 按比例混着训，甚至能直接和 RLHF 联合优化。
 
-### 2. 效率优化派：DistiLLM 系列（把“太慢太抖”治好了）
+### 2. 效率优化派：DistiLLM 系列
 
 * **DistiLLM**（Ko et al., ICML 2024）：MiniLLM 和 GKD 虽然香，但搞过工程的都知道，纯 Reverse KL 梯度方差大、容易训崩（一旦 Teacher 给某个 Student 采样的词打了极低概率，$\log p_T$ 直接炸成负无穷），而且每步都让 Student 自回归 Rollout，训练速度慢得像老牛拉破车。DistiLLM 提出了 **Skew KL（偏斜 KL）** 散度来稳住梯度：
   $$D_{\text{SKL}}^{(\alpha)}(\pi_\theta \parallel p_T) = D_{\text{KL}}\Big(\pi_\theta \;\big\|\; \alpha p_T + (1 - \alpha)\pi_\theta\Big)$$
@@ -101,16 +97,16 @@ $$A_t = \log p_{\text{teacher}}(y_t \mid x, y_{<t}) - \log p_{\text{student}}(y_
 
 在社区讨论中，MOPD 最核心的含义是 **Multi-Teacher On-Policy Distillation**，即**多教师同策略蒸馏**；偶尔也有人用它指代 Mixed 或 Multimodal OPD，底层逻辑一脉相承。
 
-**它解决了一个让所有大厂后训练组头秃的世纪难题：多专家融合与灾难性遗忘。**
+**它解决了一个难题：多专家融合与灾难性遗忘。**
 
 大厂训一个旗舰全能模型，从来不是把所有数据倒进一锅里乱炖的。实际做法往往是：数学组用 RLVR 训出一个数学expert，代码组训出一个算法糕手，多模态组训出一个看图专家（笑死），闲聊组训出一个高情商大师。
 
 问题来了：**怎么把这四五个垂类模型合成一个全能模型？**
 - 以前大家搞 **Model Merging（参数平均 / TIES / DARE）**，结果经常是“1 + 1 < 1.5”，一融合就掉点；
-- 如果拿所有专家生成的数据做大杂烩 SFT，不仅 Off-Policy 掉点严重，而且数据配比稍微不对就会发生灾难性遗忘——刚把代码刷上去，数学直接退化回小学二年级。
+- 如果拿所有专家生成的数据做大杂烩 SFT，不仅 Off-Policy 掉点严重，而且数据配比稍微不对就会发生灾难性遗忘。
 
-**MOPD 的解法堪称降维打击**：
-只养一个 **Generalist Student** $\pi_\theta$，把各个领域的垂类专家请来当 **Specialist Teachers** $\{p_T^{(1)}, p_T^{(2)}, \dots, p_T^{(K)}\}$。训练时，Router $\mathcal{R}(x)$ 根据当前 Prompt $x$ 的类型（数学题、写代码、还是多模态看图），让 Student 自己 On-Policy 写出一条轨迹 $y \sim \pi_\theta(\cdot \mid x)$，然后**只把这条轨迹派发给对应领域的专家 Teacher $k = \mathcal{R}(x)$**，由这位专业对口的老师给出 Token 级 Reverse KL 批改：
+**MOPD 的解法**：
+只训一个 **Generalist Student** $\pi_\theta$，把各个领域的垂类专家请来当 **Specialist Teachers** $\{p_T^{(1)}, p_T^{(2)}, \dots, p_T^{(K)}\}$。训练时，Router $\mathcal{R}(x)$ 根据当前 Prompt $x$ 的类型（数学题、写代码、还是多模态看图），让 Student 自己 On-Policy 写出一条轨迹 $y \sim \pi_\theta(\cdot \mid x)$，然后**只把这条轨迹派发给对应领域的专家 Teacher $k = \mathcal{R}(x)$**，Teacher给出 Token 级 Reverse KL 反传梯度：
 
 $$\mathcal{L}_{\text{MOPD}}(\theta) = \mathbb{E}_{x \sim \mathcal{D},\; y \sim \pi_\theta(\cdot \mid x)} \left[ \sum_{t=1}^{T} \log \frac{\pi_\theta(y_t \mid x, y_{<t})}{p_{T}^{(\mathcal{R}(x))}(y_t \mid x, y_{<t})} \right]$$
 
@@ -131,14 +127,14 @@ $$\mathcal{L}_{\text{MOPD}}(\theta) = \mathbb{E}_{x \sim \mathcal{D},\; y \sim \
 
 讲完 MOPD，另一个变体就是 **OPSD（On-Policy Self-Distillation，同策略自蒸馏，有时也与 Context Distillation / SDFT 一并讨论）**。
 
-问题来了：**如果我手里这个模型已经是最强的旗舰了，根本找不到更大的 Teacher，怎么玩 OPD？**
+问题先看：**如果我手里这个模型已经是最强的旗舰了，根本找不到更大的 Teacher，怎么玩 OPD？**
 
 OPSD 给出的答案是：**左脚踩右脚**
 
-怎么做？靠**信息差（Privileged Context，特权上下文 $c$）**！
-- **Student（考场上的自己）**：只能看到原始题目 $x$，老老实实自己 On-Policy 写出一条推理轨迹 $y \sim \pi_\theta(\cdot \mid x)$。
-- **Teacher（开卷的自己）**：**用完全相同的模型权重** $\pi_{\bar{\theta}}$（通常是冻结的 stop-gradient 或 EMA 更新的副本），但在输入里偷偷给它塞进**特权信息 $c$**——比如标准答案、解题提示（Hint）、评分细则（Rubric），甚至是代码跑完后的报错日志。
-- 然后让“开卷的自己”去逐字评估“闭卷的自己”刚刚写出来的轨迹，算出 Token 级 KL Advantage，反向更新 Student：
+靠的是**信息差（Privileged Context，特权上下文 $c$）**！
+- **Student（闭卷）**：只能看到原始题目 $x$，老老实实自己 On-Policy 写出一条推理轨迹 $y \sim \pi_\theta(\cdot \mid x)$。
+- **Teacher（开卷）**：**用完全相同的模型权重** $\pi_{\bar{\theta}}$（通常是冻结的 stop-gradient 或 EMA 更新的副本），但在输入里偷偷给它塞进**特权信息 $c$**——比如标准答案、解题提示（Hint）、评分细则（Rubric），甚至是代码跑完后的报错日志。
+- 然后算出 Token 级 KL Advantage，反向更新 Student：
 
 $$\hat{A}_t^{\text{OPSD}} = \log \pi_{\bar{\theta}}(y_t \mid x, c, y_{<t}) - \log \pi_\theta(y_t \mid x, y_{<t})$$
 
@@ -151,20 +147,18 @@ $$\mathcal{L}_{\text{OPSD}}(\theta) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x
 
 这招的本质，是通过 On-Policy 蒸馏把“看小抄能做对”的条件分布 $\pi_{\bar{\theta}}(\cdot \mid x, c)$ 内化成闭卷时的**肌肉记忆** $\pi_\theta(\cdot \mid x)$。不需要更大的 Teacher，不需要训练额外的 Reward Model，甚至不需要把标准答案硬塞进 SFT 搞脏自己的分布。
 
-![OPSD 左脚踩右脚核心原理](/images/blog/opd-family/10_opsd_meme.jpg)
-*▲ 配图：OPSD 左脚踩右脚核心原理（致敬《武林外传》风格原创梗图）*
 
 ---
 
-### 6. 合体：OPD + RLVR 混合双打与跨词表探索
+### 6. OPD + RLVR
 
 - **OPD + RLVR Hybrid（突破天花板）**：纯 OPD 有个躲不开的宿命叫 **Ceiling Effect（上限锁死）**——老师不会的题，学生跟着学只会一本正经地走歪。因此现在经常是把两者混在一起：要么先用 OPD 快速把小模型拉到 Teacher 的 95% 功力，再接 RLVR 拔高；要么直接在 Advantage 里把两者的信号加权融合：
   $$\hat{A}_t^{\text{hybrid}} = \lambda_{\text{RL}} \cdot \hat{A}_{\text{RLVR}}(x, y) + \lambda_{\text{OPD}} \cdot \Big(\log p_T(y_t \mid x, y_{<t}) - \log \pi_\theta(y_t \mid x, y_{<t})\Big)$$
-  既要 OPD 的稠密收敛速度，又要 RLVR 靠 Verifier 突破老师上限的野心，主打一个青出于蓝。
+  既要 OPD 的稠密收敛速度，又要 RLVR 靠 Verifier 突破老师上限。
 - **跨词表 / 黑盒蒸馏探索（Cross-Tokenizer KD）**：标准 Token-level OPD 要求 Teacher 和 Student 必须共用**同一套 Tokenizer**（否则词表空间 $\mathcal{V}_T \neq \mathcal{V}_S$，Logprobs 没法逐位对齐相减）。学术界虽然陆续提出了基于最优传输（如 ULD）、最小编辑距离对齐（如 MinED）或子空间投影等跨词表对齐方法，但在大厂真实工程落地里，大家用脚投票的共识依然是：**“从预训练第一天起，全家族大中小模型老老实实用同一套词表（还真是）。”**
 ---
 
-## 四、 一张表看懂 OPD 家族成员怎么选
+## 四、 来看看 OPD 系列的表
 
 | 家族成员 | 代表出处 | 核心机制 | 专治什么疑难杂症 |
 | :--- | :--- | :--- | :--- |
@@ -177,7 +171,7 @@ $$\mathcal{L}_{\text{OPSD}}(\theta) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x
 
 ---
 
-## 五、 大厂落地实录：
+## 五、 大厂实录：
 
 最后看一眼大厂的集群账单（并非）：
 
@@ -186,7 +180,7 @@ $$\mathcal{L}_{\text{OPSD}}(\theta) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x
 2. **阿里 Qwen 家族（明牌晒出全套工程打法的卷王）**
    在 **Qwen3 技术报告** 中，阿里非常坦诚地公开了他们的 **Strong-to-Weak Distillation（强到弱蒸馏）** 两阶段流水线：
    * **第一阶段（Off-Policy）**：拿旗舰大模型的思考（Thinking）和非思考（Non-Thinking）输出先做离线蒸馏，帮小模型冷启动、学会切换模式；
-   * **第二阶段（On-Policy Distillation）**：直接切入 OPD，让小模型自己 Rollout，大模型在线算 Logits 最小化 KL 散度。正是这套组合拳，把 Qwen3 的轻量密集模型和小 MoE 的性价比卷到了让竞品头皮发麻的程度。
+   * **第二阶段（On-Policy Distillation）**：直接切入 OPD，让小模型自己 Rollout，大模型在线算 Logits 最小化 KL 散度。
 3. **Thinking Machines Lab（把 OPD 重新定义成后训练基础设施）**
    由 Mira Murati、John Schulman 等人领衔的 Thinking Machines Lab，用一篇刷屏全网的 OPD 博客直接改变了社区的默认直觉——过去大家觉得“做对齐就得上 RLVR”，现在大家算完账发现：只要手里有好 Teacher（甚至只要有特权上下文能做 OPSD），先跑一轮 OPD 往往能省下 90% 以上的算力，把省下来的卡留给真正需要探索未知上限的 RLVR。
 4. **行业新标配：“SFT 冷启动 + OPD/MOPD 密集融合 + RLVR 拔高上限”**
@@ -198,11 +192,11 @@ $$\mathcal{L}_{\text{OPSD}}(\theta) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x
 
 最后按照惯例，给准备明天就在公司集群上把 GRPO 改成 OPD 的同学提个醒：
 
-1. **显存与调度刺客**：Teacher 虽然不用自回归解码，但你得把一个动辄几百 B 参数的庞然大物塞进集群做实时 Forward（或者起专门的推理/打分服务）。如果是 **MOPD**，同时挂好几个专家 Teacher，推理引擎（vLLM/SGLang）和训练框架（FSDP/Megatron）之间的权重同步、显存切分和通信带宽，够infra组同事连喝三周冰美式。
-2. **词表锁死**：想白嫖别家开源旗舰当 Teacher？先看一眼 `tokenizer.json` 一不一样。不一样就准备迎接跨词表对齐的工程炼狱吧。
-3. **Reward Hacking 的变体（模式坍缩）**：Reverse KL 虽然能防幻觉，但如果完全不管多样性（比如温度设太低或 KL 权重拉太满），Student 可能会过度保守，变成只会说标准官话、毫无创造力的“复读机”。这也是为什么 GKD 和 DistiLLM 一直强调要在不同散度和混合策略之间找平衡。
+1. **显存与调度**：Teacher 虽然不用自回归解码，但把一个几百 B 参数模型塞进集群做实时 Forward（或者起专门的推理/打分服务）。如果是 **MOPD**，同时挂好几个专家 Teacher，推理引擎（vLLM/SGLang）和训练框架（FSDP/Megatron）之间的权重同步、显存切分和通信带宽，够infra组同事连喝三周冰美式。
+2. **词表锁死**：想白嫖别家开源旗舰当 Teacher的话，先看一眼 `tokenizer.json` 一不一样。不一样就准备迎接跨词表对齐的工程炼狱吧。
+3. **Reward Hacking 的变体（模式坍缩）**：Reverse KL 虽然能防幻觉，但如果完全不管多样性（比如温度设太低或 KL 权重拉太满），Student 可能会过度保守。这也是为什么 GKD 和 DistiLLM 一直强调要在不同散度和混合策略之间找平衡。
 
-不过话说回来，在显卡价格涨飞、高质量人类数据快被挖穿的今天，OPD 家族还是用朴素观点告诉我们，从专家到学生，从大模型到小模型这条路还是make sense的，bro.
+不过，在显卡价格涨飞、高质量人类数据快被挖穿的今天，OPD 家族还是用朴素观点告诉我们，从专家到学生，从大模型到小模型这条路还是make sense的，bro.
 
 ---
 
