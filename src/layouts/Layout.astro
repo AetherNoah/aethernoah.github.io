@@ -30,7 +30,7 @@ const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — rese
 ---
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#FBF5EC"/><title>{fullTitle}</title><meta name="description" content={description}/><link rel="canonical" href={new URL(path,Astro.site)}/><meta property="og:type" content="website"/><meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={new URL(path,Astro.site)}/>{image&&<meta property="og:image" content={new URL(image,Astro.site)}/>}<meta name="twitter:card" content={image?'summary_large_image':'summary'}/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-custom.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-custom.png"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Notes" href="/rss.xml"/><link rel="alternate" type="application/rss+xml" title="Haoran Qian — Blog" href="/blog/rss.xml"/>
 <script is:inline>document.documentElement.classList.add('js')</script>
-</head><body class={pageClass}>
+</head><body class={pageClass} data-collector={collect ? analyticsOrigin : undefined} data-path={collect ? path : undefined} data-cv={collect ? site.cv : undefined}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header wrap">
   <a class="brand" href="/" aria-label="Haoran Qian, home"><img src="/images/personal-avatar.webp" alt="" width="36" height="36"/><span class="brand-name">haoran<i>.</i></span></a>
@@ -45,7 +45,6 @@ const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — rese
   <p class="foot-meta mono">
     <span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand · built with Astro</span>
     <a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a>
-    {analyticsOrigin && <a href="/privacy/" data-collector={collect ? analyticsOrigin : undefined} data-path={path} data-cv={site.cv}>Privacy</a>}
   </p>
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">

@@ -28,7 +28,7 @@ export function setupPreference(button: HTMLButtonElement, status: HTMLElement) 
 }
 
 export function startAnalytics() {
-  const settings = document.querySelector<HTMLElement>('[data-collector]')?.dataset;
+  const settings = document.body.dataset;
   if (!settings?.collector || location.origin !== 'https://aethernoah.github.io' || window.top !== window) return;
   const url = settings.collector + '/event';
   let ref = '';
