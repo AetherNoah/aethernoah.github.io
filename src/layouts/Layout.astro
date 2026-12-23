@@ -42,8 +42,11 @@ const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — rese
 <footer class="site-footer wrap">
   <p class="foot-lines" lang="en">Some things are worth publishing.<br/>Some are simply worth remembering.</p>
   <p class="hand foot-ps" lang="zh-CN">谢谢你读到这里 <a href="#main" aria-label="Back to top">↑</a></p>
-  <p class="foot-meta mono"><span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand · built with Astro</span><a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a></p>
-  {analyticsOrigin && <p class="foot-meta mono"><a href="/privacy/" data-collector={collect ? analyticsOrigin : undefined} data-path={path} data-cv={site.cv}>Privacy &amp; analytics · IP logging and opt-out</a></p>}
+  <p class="foot-meta mono">
+    <span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand · built with Astro</span>
+    <a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a>
+    {analyticsOrigin && <a href="/privacy/" data-collector={collect ? analyticsOrigin : undefined} data-path={path} data-cv={site.cv}>Privacy</a>}
+  </p>
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
   <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
