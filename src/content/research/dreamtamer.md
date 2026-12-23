@@ -1,6 +1,6 @@
 ---
 title: 'DreamTamer: From Lucky Samples to Reliable Futures in Action-Conditioned World Models'
-description: An action-conditioned world model trained with reinforcement learning to keep embodied simulation stable.
+description: An RL post-training framework that improves the reliability of action-conditioned world models across sampling seeds.
 year: 2027
 kind: Publications
 status: In Submission
@@ -13,9 +13,16 @@ authors:
   - Haoran Qian
   - Qin Zhao
   - Zhihao Xie
+  - Yujun Shen
   - Zhipeng Zhang
 image: /images/dreamtamer-teaser.png
-links: []
+links:
+  - label: Project Page
+    url: https://robbyant-research.github.io/DreamTamer-projpage/
+  - label: Code
+    url: https://github.com/robbyant-research/DreamTamer
+  - label: Checkpoints
+    url: https://github.com/robbyant-research/DreamTamer#-checkpoints
 ---
 
 Currently submitted to CVPR 2027 (In Submission).
