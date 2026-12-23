@@ -13,9 +13,14 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import '../styles/shell.css';
 import {site} from '../data/site';
-interface Props {title?:string; description?:string; image?:string; pageClass?:string}
+interface Props {title?:string; description?:string; image?:string; pageClass?:string; skipAnalytics?:boolean}
 const {title,description='Haoran Qian / 钱皓冉. Computer Science at HUST. Research on generative AI, embodied AI, and post-training. Notes, photographs and fragments of everyday life.',image,pageClass}=Astro.props;
 const path=Astro.url.pathname;
+const analyticsOrigin = import.meta.env.PUBLIC_ANALYTICS_ORIGIN?.trim();
+if (analyticsOrigin && !/^https:\/\/haoran-visits\.[a-z0-9-]+\.workers\.dev$/.test(analyticsOrigin)) {
+  throw new Error('Invalid analytics origin');
+}
+const collect = analyticsOrigin && !Astro.props.skipAnalytics;
 const isHome=pageClass==='home';
 const nav:[string,string,string][]=isHome
   ?[['Research','#research','01'],['Projects','#projects','02'],['Notebook','#notebook','03'],['Fragments','#fragments','04'],['CV',site.cv,'PDF']]
@@ -38,12 +43,16 @@ const fullTitle=title?`${title} — Haoran Qian`:'Haoran Qian 钱皓冉 — rese
   <p class="foot-lines" lang="en">Some things are worth publishing.<br/>Some are simply worth remembering.</p>
   <p class="hand foot-ps" lang="zh-CN">谢谢你读到这里 <a href="#main" aria-label="Back to top">↑</a></p>
   <p class="foot-meta mono"><span>© 2026 Haoran Qian · 钱皓冉</span><span>Kept by hand · built with Astro</span><a href={'mailto:'+site.email}>Email ↗</a><a href={site.github}>GitHub ↗</a></p>
+  {analyticsOrigin && <p class="foot-meta mono"><a href="/privacy/" data-collector={collect ? analyticsOrigin : undefined} data-path={path} data-cv={site.cv}>Privacy &amp; analytics · IP logging and opt-out</a></p>}
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
   <form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form>
   <figure><img alt=""/><figcaption></figcaption></figure>
 </dialog>
 <script>
+import { startAnalytics } from '../scripts/analytics';
+startAnalytics();
+
 // My local time — a small sign that someone lives here.
 const clock=document.querySelector<HTMLElement>('[data-clock]');
 if(clock){

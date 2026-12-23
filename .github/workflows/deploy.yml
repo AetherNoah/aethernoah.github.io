@@ -28,6 +28,7 @@ jobs:
           build-cmd: npm run build
         env:
           SITE_URL: https://aethernoah.github.io
+          PUBLIC_ANALYTICS_ORIGIN: ${{ vars.PUBLIC_ANALYTICS_ORIGIN }}
 
   deploy:
     needs: build

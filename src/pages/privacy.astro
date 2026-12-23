@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {site} from '../data/site';
+const enabled = Boolean(import.meta.env.PUBLIC_ANALYTICS_ORIGIN?.trim());
+---
+<Layout title="Privacy" description="How this site handles visitor data and how to opt out." skipAnalytics>
+  <header class="page-head"><p class="eyebrow">SITE INFORMATION</p><h1>Privacy</h1></header>
+  <article class="page-content prose">
+    {enabled ? <>
+      <p>I use private analytics to understand which research and writing people read and how often they click my CV.</p>
+      <p>For page views, selected home section links and CV clicks, I record the time, page path, full IP address, approximate location, network operator and number (ASN), referring hostname, browser family and operating system. A network name may suggest an institution. It cannot identify a reader.</p>
+      <p>Cloudflare processes these requests and stores the records in a private database. I use no advertising cookies or user IDs. I keep the last 30 days of activity and run hourly cleanup. Cloudflare may retain recovery copies for a limited time under its <a href="https://developers.cloudflare.com/d1/reference/time-travel/">backup policy</a>.</p>
+      <h2>Your choice</h2>
+      <p>My analytics skip this page and respect Do Not Track and Global Privacy Control. You can also opt out on this browser. Only your preference is stored locally.</p>
+      <div><button id="choice" type="button" disabled>Change preference</button> <span role="status" id="preference"></span></div>
+      <noscript>Analytics are off when JavaScript is disabled.</noscript>
+      <p lang="zh-CN">为了解阅读情况和简历点击量，本站通过 Cloudflare 记录访问时间、页面路径、完整 IP、粗略地区、网络归属、来源域名及浏览器和系统类型。记录仅供站主查看，保留 30 天，每小时清理。点击上方 Turn off analytics 即可在当前浏览器停用后续统计。</p>
+    </> : <p>Private site analytics are disabled.</p>}
+    <p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</a> hosts this site and separately logs IP addresses for security. For questions or deletion requests, contact <a href={'mailto:'+site.email}>{site.email}</a>.</p>
+  </article>
+</Layout>
+<style>
+  button{cursor:pointer;border:1px solid var(--green);background:var(--green);color:white;padding:10px 14px;font:500 15px var(--sans)}
+  button:disabled{opacity:.65;cursor:default}
+  #preference{font:14px var(--sans)}
+  div{margin-bottom:24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  p[lang]{font-size:16px}
+</style>
+<script>
+  import { setupPreference } from '../scripts/analytics';
+  const button = document.querySelector<HTMLButtonElement>('#choice');
+  if (button) setupPreference(button, document.querySelector<HTMLElement>('#preference')!);
+</script>

@@ -38,3 +38,5 @@ The site icon and header avatar are derived from [AetherNoah's GitHub avatar](ht
 The repository is named `aethernoah.github.io`, so the site runs at the domain root. No project `base` path is required. Canonical URLs, OpenGraph URLs, the sitemap, and Notes RSS use `https://aethernoah.github.io`.
 
 GitHub Pages must use **GitHub Actions** as its publishing source. The workflow is `.github/workflows/deploy.yml`. No additional deployment credentials are needed.
+
+The optional [analytics Worker](analytics/README.md) is deployed separately. The Pages workflow uses only its public origin.
