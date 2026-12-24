@@ -17,12 +17,14 @@ authors:
   - Zhipeng Zhang
 image: /images/dreamtamer-teaser.png
 links:
+  - label: arXiv
+    url: https://arxiv.org/abs/2612.39173
   - label: Project Page
     url: https://robbyant-research.github.io/DreamTamer-projpage/
   - label: Code
     url: https://github.com/robbyant-research/DreamTamer
   - label: Checkpoints
-    url: https://github.com/robbyant-research/DreamTamer#-checkpoints
+    url: https://huggingface.co/Robbyant-Research/DreamTamer
 ---
 
 Currently submitted to CVPR 2027 (In Submission).
