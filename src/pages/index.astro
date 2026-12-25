@@ -37,17 +37,13 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
     </div>
 
     <div class="cover-photos">
-      <button class="print print-portrait" type="button" data-zoom={site.heroPhotograph.image} data-caption={site.heroPhotograph.caption} aria-label="Enlarge photo: Haoran on a boat">
-        <img src={site.heroPhotograph.image} alt={site.heroPhotograph.alt} width="1418" height="1280" fetchpriority="high"/>
+      <button class="print print-portrait" type="button" data-zoom={site.heroPhotograph.image} data-caption={site.heroPhotograph.caption} aria-label="Enlarge photo: Haoran on a city street at night">
+        <img src={site.heroPhotograph.image} alt={site.heroPhotograph.alt} width="1440" height="1920" fetchpriority="high"/>
         <span class="tape" aria-hidden="true"></span>
+        <svg class="scribble arrow-bird" viewBox="0 0 100 60" aria-hidden="true"><path d="M96 54 C84 22 48 6 6 12"/><path d="M20 1 L6 12 L21 22"/></svg>
       </button>
-      <button class="print print-instax" type="button" data-zoom={site.instaxPhotograph.image} data-caption="And another me, in the polaroid." aria-label="Enlarge photo: Haoran holding an instant camera">
-        <img src={site.instaxPhotograph.image} alt={site.instaxPhotograph.alt} width="1200" height="899"/>
-      </button>
-      <p class="hand note note-lens">there’s another lake<br/>in these lenses <a href="#fragment-02">→ 02</a></p>
-      <svg class="scribble arrow-lens" viewBox="0 0 90 96" aria-hidden="true"><path d="M80 90 C78 52 52 20 14 10"/><path d="M27 2 L14 10 L24 21"/></svg>
-      <p class="hand note note-instax">and another me, in the polaroid</p>
-      <svg class="scribble arrow-instax" viewBox="0 0 70 50" aria-hidden="true"><path d="M4 44 C20 40 44 30 60 8"/><path d="M48 10 L61 6 L62 20"/></svg>
+      <p class="hand note note-bird">a small bird <br/>on the night shift</p>
+      <p class="hand note note-lights">the city left its lights on <a href="#fragment-03">→ 03</a></p>
     </div>
 
     <div class="cover-copy">

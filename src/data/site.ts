@@ -10,13 +10,9 @@ export const site = {
   timeZone:'Asia/Shanghai',
   interests:['Generative AI','Embodied AI','Post-training'],
   heroPhotograph:{
-    image:'/images/haoran-portrait.jpg',
-    alt:'钱皓冉乘船时的生活留影',
-    caption:'Keep this moment, for later.',
-  },
-  instaxPhotograph:{
-    image:'/images/haoran-polaroid.webp',
-    alt:'钱皓冉在复古时光邮局举着拍立得，相机屏幕里是另一张自己的照片',
+    image:'/images/haoran-night.jpg',
+    alt:'钱皓冉在夜晚的街头，戴眼镜，围黑白格围巾，黑色大衣上别着一枚银色小鸟胸针，身后是霓虹灯光',
+    caption:'City lights, a warm scarf, and a small silver bird.',
   },
   /** Approximate campus coordinates, used as small typographic details. */
   places:{
