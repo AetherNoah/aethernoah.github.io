@@ -10,7 +10,7 @@ const publications=(await getCollection('research',({data})=>!data.draft&&data.k
 const projects=(await getCollection('projects',({data})=>!data.draft)).sort((a,b)=>b.data.year-a.data.year);
 const experience=(await getCollection('experience',({data})=>!data.draft&&data.featured)).sort((a,b)=>b.data.startDate.localeCompare(a.data.startDate));
 const posts=(await getCollection('blog',({data})=>!data.draft)).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()).slice(0,3);
-const fragments=(await getCollection('fragments',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order).slice(0,3);
+const fragments=(await getCollection('fragments',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order).slice(0,4);
 
 const month=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
 const iso=(d:Date)=>d.toISOString().slice(0,10);
@@ -205,6 +205,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
           <button type="button" class="frag-print" data-zoom={f.data.image} data-caption={f.data.title+'\n'+f.data.verse} data-href={'/fragments/'+f.id+'/'} data-href-label="Read this fragment →" aria-label={'Enlarge photo: '+f.data.title}>
             <img src={f.data.image} alt={f.data.alt} width={f.data.width} height={f.data.height} loading="lazy"/>
           </button>
+          {f.data.handnote&&<p class="hand frag-hand" lang="en">{f.data.handnote}</p>}
           <figcaption lang="zh-CN">
             <span class="frag-no mono" lang="en">{fragmentNo(i)} · {f.data.place}</span>
             <a class="frag-title" href={'/fragments/'+f.id+'/'}>{f.data.title}</a>
