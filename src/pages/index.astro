@@ -10,7 +10,12 @@ const publications=(await getCollection('research',({data})=>!data.draft&&data.k
 const projects=(await getCollection('projects',({data})=>!data.draft)).sort((a,b)=>b.data.year-a.data.year);
 const experience=(await getCollection('experience',({data})=>!data.draft&&data.featured)).sort((a,b)=>b.data.startDate.localeCompare(a.data.startDate));
 const posts=(await getCollection('blog',({data})=>!data.draft)).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()).slice(0,3);
-const fragments=(await getCollection('fragments',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order).slice(0,4);
+// A fragment keeps its number for good; the homepage shows the newest three (highest `order`), the rest live in /fragments/.
+const allFragments=(await getCollection('fragments',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order).map((f,i)=>({...f,no:String(i+1).padStart(2,'0')}));
+const fragments=allFragments.slice(-3).reverse();
+/** Jump to a fragment on this page if it is shown here, otherwise to its own page. */
+const fragmentHref=(f:{id:string;no:string})=>fragments.some(s=>s.id===f.id)?'#fragment-'+f.no:`/fragments/${f.id}/`;
+const nightLights=allFragments.find(f=>f.id==='03-green');
 
 const month=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
 const iso=(d:Date)=>d.toISOString().slice(0,10);
@@ -18,7 +23,6 @@ const splitEmoji=(s:string)=>{const m=s.match(/^(\p{Extended_Pictographic}️?)\
 const splitTitle=(s:string)=>{const i=s.indexOf(':');return i<0?{name:s,sub:''}:{name:s.slice(0,i),sub:s.slice(i+1).trim()}};
 /** "- **Topic:** details." bullets from a project body become its table of contents. */
 const contents=(body='')=>[...body.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(m=>({k:m[1],v:m[2].replace(/\.$/,'')}));
-const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
 ---
 <Layout pageClass="home" image={site.heroPhotograph.image} description="Haoran Qian / 钱皓冉 — Computer Science at HUST, working on generative AI, embodied AI and post-training. Papers, notes, projects and photographs.">
 
@@ -43,7 +47,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
         <svg class="scribble arrow-bird" viewBox="0 0 100 60" aria-hidden="true"><path d="M96 54 C84 22 48 6 6 12"/><path d="M20 1 L6 12 L21 22"/></svg>
       </button>
       <p class="hand note note-bird">a small bird <br/>on the night shift</p>
-      <p class="hand note note-lights">the city left its lights on <a href="#fragment-03">→ 03</a></p>
+      <p class="hand note note-lights">the city left its lights on {nightLights&&<a href={fragmentHref(nightLights)}>→ {nightLights.no}</a>}</p>
     </div>
 
     <div class="cover-copy">
@@ -118,7 +122,7 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
       <h3 id="places-title" class="places-title"><span class="mono">Where I’ve been</span><span class="hand">coordinates</span></h3>
       {experience.map(e=>{const city=e.data.location.split(',')[0].trim();const pl=site.places[city];
         // If a photo on the homepage was taken in this city, pin it beside the entry.
-        const peek=fragments.findIndex(f=>f.data.place===city);
+        const peek=allFragments.find(f=>f.data.place===city);
         return <article class="place" data-reveal>
         {e.data.logo&&<img class="place-logo" src={e.data.logo} alt={e.data.organization+' emblem'} width="72" height="72" loading="lazy"/>}
         <p class="place-city" aria-hidden="true">{city}</p>
@@ -128,8 +132,8 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
           <p class="place-desc">{e.data.description}</p>
         </div>
         <p class="place-meta mono"><time>{e.data.startDate}</time>{pl&&<span>{pl.coord}</span>}</p>
-        {peek>=0&&<a class="place-peek" href={'#fragment-'+fragmentNo(peek)} aria-label={`See fragment ${fragmentNo(peek)}, a window in ${city}`}>
-          <img src={fragments[peek].data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand">a window in {city} → {fragmentNo(peek)}</span>
+        {peek&&<a class="place-peek" href={fragmentHref(peek)} aria-label={`See fragment ${peek.no}, a window in ${city}`}>
+          <img src={peek.data.image} alt="" width="160" height="90" loading="lazy"/><span class="hand">a window in {city} → {peek.no}</span>
         </a>}
       </article>})}
     </div>
@@ -201,13 +205,13 @@ const fragmentNo=(i:number)=>String(i+1).padStart(2,'0');
         <p class="hand frag-credit">all shot by me 📷</p>
       </header>
       <div class="contact-sheet">
-        {fragments.map((f,i)=><figure class={`frag frag-${i+1}`} id={'fragment-'+fragmentNo(i)} data-reveal>
+        {fragments.map((f,i)=><figure class={`frag frag-${i+1}`} id={'fragment-'+f.no} data-reveal>
           <button type="button" class="frag-print" data-zoom={f.data.image} data-caption={f.data.title+'\n'+f.data.verse} data-href={'/fragments/'+f.id+'/'} data-href-label="Read this fragment →" aria-label={'Enlarge photo: '+f.data.title}>
             <img src={f.data.image} alt={f.data.alt} width={f.data.width} height={f.data.height} loading="lazy"/>
           </button>
           {f.data.handnote&&<p class="hand frag-hand" lang="en">{f.data.handnote}</p>}
           <figcaption lang="zh-CN">
-            <span class="frag-no mono" lang="en">{fragmentNo(i)} · {f.data.place}</span>
+            <span class="frag-no mono" lang="en">{f.no} · {f.data.place}</span>
             <a class="frag-title" href={'/fragments/'+f.id+'/'}>{f.data.title}</a>
             <span class="frag-verse">{f.data.verse}</span>
           </figcaption>

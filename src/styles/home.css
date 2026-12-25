@@ -240,7 +240,6 @@ body.home{font-size:16px;line-height:1.65}
 .frag-1{grid-column:1/8;--r:-2.2deg}
 .frag-2{grid-column:8/13;--r:3deg;margin-top:120px}
 .frag-3{grid-column:3/10;--r:-1deg;margin-top:10px}
-.frag-4{grid-column:7/13;--r:2deg;margin-top:10px;position:relative}
 .frag-hand{position:absolute;right:4%;top:-52px;margin:0;font-size:1.9rem;color:var(--sun);transform:rotate(-4deg);white-space:nowrap}
 .frag-print{width:100%;background:#F7F2E8;padding:10px;transform:rotate(var(--r));box-shadow:0 40px 60px -30px #000c;transition:transform .7s var(--ease)}
 .frag-print img{aspect-ratio:16/9;object-fit:cover}
@@ -256,7 +255,7 @@ body.home{font-size:16px;line-height:1.65}
 .frag-more a{color:var(--sun)}
 .frag-more a:hover{background:var(--sun);color:var(--night)}
 .fragments [data-reveal]{transition-delay:calc(var(--d,0) * 120ms)}
-.frag-2{--d:1}.frag-3{--d:2}.frag-4{--d:1}
+.frag-2{--d:1}.frag-3{--d:2}
 
 /* ═════════ LETTER ═════════ */
 .letter{position:relative;padding:150px 0 130px}
@@ -335,9 +334,8 @@ body.home{font-size:16px;line-height:1.65}
   .exhibit-note{bottom:-40px}
   .exhibit-text{margin-top:30px}
   .contact-sheet{display:flex;flex-direction:column;gap:56px}
-  .frag-1,.frag-2,.frag-3,.frag-4{width:92%;margin-top:0}
-  .frag-2,.frag-4{align-self:flex-end}
-  .frag-4{margin-top:26px}
+  .frag-1,.frag-2,.frag-3{width:92%;margin-top:0}
+  .frag-2{align-self:flex-end}
   .frag-hand{font-size:1.6rem;top:-46px}
   .frag-3{width:86%;margin-left:4%}
   .frag-3 figcaption{margin-left:0}
