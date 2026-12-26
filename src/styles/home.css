@@ -59,11 +59,10 @@ body.home{font-size:16px;line-height:1.65}
 .tape{position:absolute;width:110px;height:28px;top:-13px;left:42%;background:#F6C744b3;transform:rotate(-6deg);box-shadow:0 1px 2px #0001;-webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0);mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0)}
 .print-portrait:hover{transform:rotate(0) translateY(-6px) scale(1.015);box-shadow:0 2px 0 #0000000d,0 40px 70px -30px #3b2a1a80}
 .note{position:absolute;color:var(--cobalt);font-size:1.6rem;z-index:5;white-space:nowrap}
-.note a{color:var(--vermilion-ink);font-family:var(--hand);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 /* The arrow lives inside the print, so its tip stays on the brooch at any size. */
 .arrow-bird{left:82%;top:67%;width:100px;height:60px;color:var(--vermilion)}
 .note-bird{left:103%;top:calc(67% + 44px);transform:rotate(-5deg);line-height:1.15}
-.note-lights{right:22%;top:calc(100% + 18px);transform:rotate(-3deg);color:var(--ink)}
+.note-scarf{right:22%;top:calc(100% + 18px);transform:rotate(-3deg);color:var(--ink)}
 
 .cover-copy{grid-column:1/7;grid-row:3;margin-top:56px;max-width:36rem}
 .lede{font-family:var(--display);font-size:clamp(1.35rem,1.9vw,1.72rem);line-height:1.32;font-weight:360;letter-spacing:-.012em;color:var(--ink)}
@@ -293,7 +292,7 @@ body.home{font-size:16px;line-height:1.65}
   .cover-name{grid-column:1/10;font-size:clamp(5rem,15vw,12rem)}
   .cover-photos{grid-column:7/12}
   .note-bird{width:4.3em;font-size:1.2rem}
-  .note-lights{right:-14%;font-size:1.4rem}
+  .note-scarf{right:-14%;font-size:1.4rem}
   .cover-copy{grid-column:1/8}
   .cover-motto{grid-column:9/13}
   .lately-list{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -312,7 +311,7 @@ body.home{font-size:16px;line-height:1.65}
   /* No margin beside the print here: the notes go underneath and the arrow comes up from below. */
   .arrow-bird{left:81%;top:71%;width:60px;height:36px;transform:rotate(62deg);transform-origin:6% 20%}
   .note-bird{left:auto;right:56px;top:auto;bottom:62px;width:auto;white-space:nowrap;font-size:1.4rem}
-  .note-lights{right:auto;left:4%;top:auto;bottom:14px;font-size:1.4rem}
+  .note-scarf{right:auto;left:4%;top:auto;bottom:14px;font-size:1.4rem}
   .cover-zh{position:absolute;right:0;top:auto;margin-top:0;order:3}
   .cover-copy{order:4;margin-top:40px;max-width:none}
   .cover-motto{order:5;align-self:flex-end;margin:40px 0 0}

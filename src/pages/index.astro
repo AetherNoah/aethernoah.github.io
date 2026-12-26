@@ -15,7 +15,6 @@ const allFragments=(await getCollection('fragments',({data})=>!data.draft)).sort
 const fragments=allFragments.slice(-3).reverse();
 /** Jump to a fragment on this page if it is shown here, otherwise to its own page. */
 const fragmentHref=(f:{id:string;no:string})=>fragments.some(s=>s.id===f.id)?'#fragment-'+f.no:`/fragments/${f.id}/`;
-const nightLights=allFragments.find(f=>f.id==='03-green');
 
 const month=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'});
 const iso=(d:Date)=>d.toISOString().slice(0,10);
@@ -47,7 +46,7 @@ const contents=(body='')=>[...body.matchAll(/^- \*\*(.+?):\*\* (.+)$/gm)].map(m=
         <svg class="scribble arrow-bird" viewBox="0 0 100 60" aria-hidden="true"><path d="M96 54 C84 22 48 6 6 12"/><path d="M20 1 L6 12 L21 22"/></svg>
       </button>
       <p class="hand note note-bird">a small bird <br/>on the night shift</p>
-      <p class="hand note note-lights">the city left its lights on {nightLights&&<a href={fragmentHref(nightLights)}>→ {nightLights.no}</a>}</p>
+      <p class="hand note note-scarf">scarf weather, at last</p>
     </div>
 
     <div class="cover-copy">

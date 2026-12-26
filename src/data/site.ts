@@ -12,7 +12,7 @@ export const site = {
   heroPhotograph:{
     image:'/images/haoran-night.jpg',
     alt:'钱皓冉在夜晚的街头，戴眼镜，围黑白格围巾，黑色大衣上别着一枚银色小鸟胸针，身后是霓虹灯光',
-    caption:'City lights, a warm scarf, and a small silver bird.',
+    caption:'Scarf weather, and a small silver bird.',
   },
   /** Approximate campus coordinates, used as small typographic details. */
   places:{
